@@ -82,6 +82,10 @@ flowchart LR
     F -->|"Start the stick again"| D
 ```
 
+## Run local AI models on it
+
+Once Linux is running, try **[MISFIT](https://github.com/abliter8-ai/misfit)**, our engine for running large language models on your own hardware. We built this toolkit because that work is much easier on Linux. MISFIT's page lists the models and speeds we measured on Snapdragon X machines with 32 GB of memory. [Set up the NPU](docs/npu.md) first if you want to use it.
+
 ## What we learned
 
 - **"Installation successful" is not true yet.** The installed system has no device tree. Run `prepare.sh` before the first restart.
