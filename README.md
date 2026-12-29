@@ -93,10 +93,12 @@ We also publish [FITQ2 models](https://huggingface.co/abliter8-ai) prepared for 
 
 | Model | Download | MISFIT | snapFIT |
 | --- | ---: | --- | --- |
-| Gemma 4 12B · [3.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-3.5bpw-SNAP-GGUF) or [2.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-2.5bpw-SNAP-GGUF) | 13.7 GB | Not yet | Tested |
+| Gemma 4 12B · [3.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-3.5bpw-SNAP-GGUF) or [2.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-2.5bpw-SNAP-GGUF) | 13.7 GB | In progress | Tested |
 | NemoChonk Nano 95B · [1.9 bpw](https://huggingface.co/abliter8-ai/Mistral5-Nemochonk-Nano-FITQ2-1.9bpw-SNAP-GGUF) | 26.7 GB | Passes the file check | Tested |
 | Inkling 2 Mini, abliterated · [3.5 bpw](https://huggingface.co/abliter8-ai/Inkling-2-Mini-abliterated-FITQ2-3.5bpw-SNAP-GGUF) | 27.8 GB | Passes the file check | Tested |
 | Qwen 3.8 27B Heretic · [2.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-2.5bpw-SNAP-GGUF) or [3.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-3.5bpw-SNAP-GGUF) | 29.0 GB | Passes the file check | Tested |
+
+We are working on MISFIT support for Gemma 4 12B. Until then, use snapFIT for it.
 
 **Start with Gemma 4 12B at 3.5 bpw.** It is the smallest download and was the fastest of the Gemma and Qwen models. For Qwen, choose 2.5 bpw: the 3.5 version slowed down badly in a long test.
 
