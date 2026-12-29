@@ -74,7 +74,7 @@ function Read-Full($stream, $buffer, $wanted) {
 function Read-Image($offset) {
     [Array]::Clear($data, 0, $block)
     $null = $source.Seek($offset, 'Begin')
-    $n = Read-Full $source $data ([int][math]::Min($block, $size - $offset))
+    $n = Read-Full $source $data ([int][math]::Min([long]$block, $size - $offset))
     [int]([math]::Ceiling($n / 4096) * 4096)
 }
 function Write-Block($offset) {

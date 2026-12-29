@@ -39,7 +39,26 @@ try {
     [IO.File]::WriteAllBytes($image, $bytes)
     Run $write -DiskNumber $n -Image $image -VirtualDisk -CheckOnly
     Check 'one wrong bit is found' ($code -ne 0 -and $text -match 'READ-BACK')
+
+    # Real images are larger than 2 GB, where a 32-bit number is too small.
+    $large = Join-Path $work 'large.bin'
+    $file = [IO.File]::Create($large)
+    fsutil sparse setflag $large | Out-Null
+    $file.SetLength(2200MB + 2048)
+    foreach ($at in [long]0, [long]2199MB) { $null = $file.Seek($at, 'Begin'); $file.Write($bytes, 0, 1MB + 512) }
+    $file.Dispose()
+    $largeVhd = Join-Path $work 'large.vhdx'
+    "create vdisk file=`"$largeVhd`" maximum=2300 type=expandable`nselect vdisk file=`"$largeVhd`"`nattach vdisk" |
+        Set-Content -Encoding ascii (Join-Path $work 'large.txt')
+    diskpart /s (Join-Path $work 'large.txt') | Out-Host
+    $m = (Get-Disk | Where-Object { $_.BusType -eq 'File Backed Virtual' -and $_.Number -ne $n }).Number
+    Run $write -DiskNumber $m -Image $large -VirtualDisk
+    Check 'an image over 2 GB is written and matches' ($code -eq 0 -and $text -match 'matches the image')
 } finally {
+    if ($largeVhd) {
+        "select vdisk file=`"$largeVhd`"`ndetach vdisk" | Set-Content -Encoding ascii (Join-Path $work 'drop-large.txt')
+        diskpart /s (Join-Path $work 'drop-large.txt') | Out-Null
+    }
     "select vdisk file=`"$vhd`"`ndetach vdisk" | Set-Content -Encoding ascii (Join-Path $work 'drop.txt')
     diskpart /s (Join-Path $work 'drop.txt') | Out-Null
 }
