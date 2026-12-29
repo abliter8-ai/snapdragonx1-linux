@@ -47,7 +47,7 @@ try {
 $capture = Join-Path $root 'windows\capture.ps1'
 Run $capture -Out (Join-Path $work 'none')
 Check 'a machine without Qualcomm drivers is refused' ($code -ne 0 -and $text -match 'No Qualcomm')
-Run $capture -Out (Join-Path $work 'saved') -Prefix ''
+Run $capture -Out (Join-Path $work 'saved') -Prefix '.'
 Check 'driver packages are saved' ($code -eq 0 -and (Get-ChildItem -Recurse -Filter *.inf (Join-Path $work 'saved')))
 $info = Get-Content -Raw (Join-Path $work 'saved\device.json') | ConvertFrom-Json
 Check 'the machine is described' ($info.vendor -and $info.processor)
