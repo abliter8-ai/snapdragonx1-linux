@@ -9,6 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover -v tests
       - run: python3 snapkit.py verify
+      - run: cd device-tree && sha256sum --quiet -c SHA256SUMS
       - run: cd npu/cdsp && sha256sum --quiet -c ../SHA256SUMS
       - run: shellcheck -S warning target/*.sh target/firmware-hook usb4/*.sh npu/install.sh tests/*.sh
       - shell: pwsh

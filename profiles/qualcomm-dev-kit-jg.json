@@ -3,6 +3,7 @@
   "status": "untested",
   "chip": "X1E-00-1DE",
   "dtb": "x1e001de-devkit-jg.dtb",
+  "model": "Qualcomm Technologies, Inc. X1E001DE Snapdragon Devkit for Windows (no WCN7850)",
   "boot_entry": "Try or Snapdragon Dev Kit for Windows JG edition x1e001de",
   "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi"
 }

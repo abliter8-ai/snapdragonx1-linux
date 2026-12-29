@@ -23,6 +23,14 @@ class Kit(unittest.TestCase):
         self.assertEqual(snapkit.digest(DTB), snapkit.profile(PURWA)["dtb_sha256"])
         self.assertEqual(len(snapkit.firmware_names(DTB)), 5)
 
+    def test_every_profile_has_its_device_tree(self):
+        for path in (snapkit.ROOT / "profiles").glob("*.json"):
+            device = json.loads(path.read_text())
+            tree = snapkit.ROOT / "device-tree" / device["dtb"]
+            model = snapkit.dt_properties(tree.read_bytes())["/model"].rstrip(b"\0").decode()
+            self.assertEqual(model, device["model"], path.name)
+            self.assertGreaterEqual(len(snapkit.firmware_names(tree)), 5, path.name)
+
     def test_capture_finds_the_known_set(self):
         snapkit.capture(FIRMWARE, DTB, self.tmp / "out")
         self.assertEqual((self.tmp / "out/firmware.json").read_text(), (FIRMWARE / "firmware.json").read_text())

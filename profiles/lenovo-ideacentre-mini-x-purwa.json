@@ -3,10 +3,10 @@
   "status": "tested",
   "chip": "X1-26-100",
   "dtb": "purwa-lenovo-ideacentre-mini-01q8x10.dtb",
+  "model": "Lenovo IdeaCentre Mini 01Q8X10 (Purwa)",
   "boot_entry": "Try or Install Lenovo IdeaCentre Mini X Purwa x126100",
   "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi",
   "dtb_sha256": "71c26e5830df85be63ab5eb84090916e1f99463eb71cd184d8fb57f26e481b2f",
-  "model": "Lenovo IdeaCentre Mini 01Q8X10 (Purwa)",
   "dmi": {
     "product_name": "91B6001CUK",
     "board_name": "3796"

@@ -3,6 +3,7 @@
   "status": "untested",
   "chip": "X1P-42-100",
   "dtb": "x1p42100-acer-swift-go14-01.dtb",
+  "model": "Acer Swift Go 14 AI (SFG14-01)",
   "boot_entry": "Try or Install Acer Swift Go 14 AI (SFG14-01) x1p42100",
   "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi"
 }

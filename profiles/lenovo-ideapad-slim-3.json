@@ -3,6 +3,7 @@
   "status": "untested",
   "chip": "X1-26-100",
   "dtb": "x126100-lenovo-ideapad-slim3.dtb",
+  "model": "Lenovo IdeaPad Slim 3 15Q8X10",
   "boot_entry": "Try or Install Lenovo Ideapad Slim 3 x126100",
   "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi"
 }

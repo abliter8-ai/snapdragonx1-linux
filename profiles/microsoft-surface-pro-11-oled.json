@@ -3,6 +3,7 @@
   "status": "untested",
   "chip": "X1E-80-100",
   "dtb": "x1e80100-microsoft-denali-oled.dtb",
+  "model": "Microsoft Surface Pro 11th Edition (OLED)",
   "boot_entry": "Try or Install Microsoft Surface Pro 11 X1E-80-100 OLED",
   "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi"
 }

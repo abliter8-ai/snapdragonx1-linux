@@ -73,6 +73,8 @@ The three machines were installed with an earlier version of these scripts. This
 | `usb4_kernel` | 165 MB | Linux 7.3.6 with USB4, and its source patch |
 | `drivers` | 271 MB | Windows driver packages from the tested machine |
 
+The small files are in the repository: [20 device trees](device-tree/README.md), the firmware for the tested machine and its NPU libraries. Firmware for the other machines must come from their own Windows installation.
+
 ## Help, credits and licence
 
 Ask in [Issues](https://github.com/abliter8-ai/snapdragonx1-linux/issues). Include the output of `snapkit.py probe` and `snapkit-check`.
