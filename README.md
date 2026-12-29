@@ -84,7 +84,23 @@ flowchart LR
 
 ## Run local AI models on it
 
-Once Linux is running, try **[MISFIT](https://github.com/abliter8-ai/misfit)**, our engine for running large language models on your own hardware. We built this toolkit because that work is much easier on Linux. MISFIT's page lists the models and speeds we measured on Snapdragon X machines with 32 GB of memory. [Set up the NPU](docs/npu.md) first if you want to use it.
+Once Linux is running, there are two engines to try. We built this toolkit because that work is much easier on Linux.
+
+- **[MISFIT](https://github.com/abliter8-ai/misfit)** is our Rust engine for running large language models on your own hardware.
+- **[snapFIT](https://github.com/abliter8-ai/snapFIT)** is our llama.cpp-based engine for Snapdragon X. All the models below were tested with it.
+
+We also publish [FITQ2 models](https://huggingface.co/abliter8-ai) prepared for these machines:
+
+| Model | Download | MISFIT | snapFIT |
+| --- | ---: | --- | --- |
+| Gemma 4 12B · [3.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-3.5bpw-SNAP-GGUF) or [2.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-2.5bpw-SNAP-GGUF) | 13.7 GB | Not yet | Tested |
+| NemoChonk Nano 95B · [1.9 bpw](https://huggingface.co/abliter8-ai/Mistral5-Nemochonk-Nano-FITQ2-1.9bpw-SNAP-GGUF) | 26.7 GB | Passes the file check | Tested |
+| Inkling 2 Mini, abliterated · [3.5 bpw](https://huggingface.co/abliter8-ai/Inkling-2-Mini-abliterated-FITQ2-3.5bpw-SNAP-GGUF) | 27.8 GB | Passes the file check | Tested |
+| Qwen 3.8 27B Heretic · [2.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-2.5bpw-SNAP-GGUF) or [3.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-3.5bpw-SNAP-GGUF) | 29.0 GB | Passes the file check | Tested |
+
+**Start with Gemma 4 12B at 3.5 bpw.** It is the smallest download and was the fastest of the Gemma and Qwen models. For Qwen, choose 2.5 bpw: the 3.5 version slowed down badly in a long test.
+
+All of these were tested on a Snapdragon X machine with **32 GB of memory**. Each model's page has its speeds and memory use. The Gemma and Qwen files are 8-bit GGUF copies of the FITQ2 models, so both versions are the same size. [Set up the NPU](docs/npu.md) first if you want to use it.
 
 ## What we learned
 
