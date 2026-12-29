@@ -64,7 +64,7 @@ fi
 
 # Keep any earlier copy of the files replaced below.
 saved=$target/root/snapkit-saved/$(date -u +%Y%m%dT%H%M%SZ)
-for file in etc/grub.d/41_snapkit etc/default/grub.d/99-snapkit.cfg etc/initramfs-tools/hooks/snapkit; do
+for file in etc/grub.d/41_snapkit etc/default/grub.d/99-snapkit.cfg etc/initramfs-tools/hooks/snapkit etc/dracut.conf.d/90-snapkit.conf; do
     if [[ -e $target/$file ]]; then mkdir -p "$saved/$(dirname "$file")"; cp -a "$target/$file" "$saved/$file"; fi
 done
 
@@ -76,6 +76,13 @@ while IFS= read -r file; do
     printf '%s\n' "$file" >>"$target/etc/snapkit/firmware.list"
 done < <(cd "$kit/firmware" && find . -type f ! -name firmware.json -printf '%P\n' | sort)
 install -m 0755 "$kit/firmware-hook" "$target/etc/initramfs-tools/hooks/snapkit"
+# GRUB loads the device tree here. Without this, flash-kernel fails every later apt run once a kernel
+# is installed by hand, because no package owns that kernel.
+if [[ -d $target/etc/flash-kernel ]]; then echo none >"$target/etc/flash-kernel/machine"; fi
+# Ubuntu 26.04 builds the initramfs with dracut, which does not run initramfs-tools hooks.
+mkdir -p "$target/etc/dracut.conf.d"
+printf 'install_items+=" %s "\n' "$(sed 's#^#/lib/firmware/updates/#' "$target/etc/snapkit/firmware.list" | paste -sd' ')" \
+    >"$target/etc/dracut.conf.d/90-snapkit.conf"
 
 # Kernel and its device tree.
 install -D -m 0644 "$kit/$DTB" "$target/boot/snapkit/$KERNEL_RELEASE/$DTB"

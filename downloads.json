@@ -1,0 +1,43 @@
+{
+  "base_iso": {
+    "name": "resolute-desktop-arm64+x1e-20260831_extended_jg.iso",
+    "size": 5211785216,
+    "sha256": "9b19a4b57e72eff53b4ad7faa69337c4b6262249be4ce29a88ddf5abe83882db",
+    "url": "https://abliter8-ai.b-cdn.net/a8-github/SnapdragonX1-Linux/resolute-desktop-arm64%2Bx1e-20260831_extended_jg.iso",
+    "origin": "https://drive.google.com/file/d/1Ok_lW8B_6Eg8rIeqJkNR7HUw-60sYW5r/view",
+    "about": "Ubuntu 26.04.1 ARM64 desktop, extended by Jens Glathe"
+  },
+  "kernel": {
+    "release": "7.2.2-jg-1-qcom-x1e",
+    "version": "7.2.2-jg-1",
+    "source": "https://github.com/jglathe/linux_ms_dev_kit/tree/jg/ubuntu-qcom-x1e-7.2.2-jg-1",
+    "packages": [
+      {
+        "name": "linux-modules-7.2.2-jg-1-qcom-x1e_7.2.2-jg-1_arm64.deb",
+        "size": 307056832,
+        "sha256": "ff306cdf64d5b099a8ac113625193822821e11f08a6d494752691ec1f4a9f3e1",
+        "url": "https://abliter8-ai.b-cdn.net/a8-github/SnapdragonX1-Linux/linux-modules-7.2.2-jg-1-qcom-x1e_7.2.2-jg-1_arm64.deb"
+      },
+      {
+        "name": "linux-image-7.2.2-jg-1-qcom-x1e_7.2.2-jg-1_arm64.deb",
+        "size": 164032,
+        "sha256": "b94802e0bbff6125b4984d549f1a735774f177072bea11c66dc0d1516ff945c1",
+        "url": "https://abliter8-ai.b-cdn.net/a8-github/SnapdragonX1-Linux/linux-image-7.2.2-jg-1-qcom-x1e_7.2.2-jg-1_arm64.deb"
+      }
+    ]
+  },
+  "drivers": {
+    "name": "windows-drivers-x1-26-100-20260906.tar.zst",
+    "size": 270995234,
+    "sha256": "5a9fab4654e8af3ba3636062ce27a3e742eb00ee8b39dd29c85183ecb1cfae4b",
+    "url": "https://abliter8-ai.b-cdn.net/a8-github/SnapdragonX1-Linux/windows-drivers-x1-26-100-20260906.tar.zst",
+    "about": "Seven Qualcomm Windows driver packages, Hexagon libraries and the GenieX 0.5.0 runtime from a Lenovo IdeaCentre Mini X (X1-26-100)"
+  },
+  "usb4_kernel": {
+    "name": "usb4-kernel-7.3.6-omarchy-usb4.tar.zst",
+    "size": 164976527,
+    "sha256": "3cc59d339594c8de3e8c2c85e7feb736e5d8c8fdf9e79faea6abc3d2f672fa34",
+    "url": "https://abliter8-ai.b-cdn.net/a8-github/SnapdragonX1-Linux/usb4-kernel-7.3.6-omarchy-usb4.tar.zst",
+    "about": "Linux 7.3.6 with USB4 host support for the Lenovo IdeaCentre Mini X (Purwa), with its source patch and config"
+  }
+}

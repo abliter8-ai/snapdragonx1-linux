@@ -1,0 +1,18 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -v tests
+      - run: python3 snapkit.py verify
+      - run: cd npu/cdsp && sha256sum --quiet -c ../SHA256SUMS
+      - run: shellcheck -S warning target/*.sh target/firmware-hook usb4/*.sh npu/install.sh tests/*.sh
+      - shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/windows/capture.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors; exit 1 }

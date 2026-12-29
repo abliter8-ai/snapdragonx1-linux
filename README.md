@@ -1,1 +1,80 @@
-# snapdragonx1-linux
+**Agents** · Read [AGENTS.md](./AGENTS.md) before setup.
+
+# Linux on Snapdragon X
+
+Replace Windows with Ubuntu 26.04 on a Snapdragon X computer, and get the graphics, the neural processor (NPU) and remote access working.
+
+These machines are unusually hard to install Linux on. A standard installer finishes, says it worked, and leaves a computer that does not start. The missing pieces are a device tree for the exact board, firmware that exists only inside the maker's Windows drivers, and a kernel that knows both. This repository has the tool, the files and the notes from doing it on three machines.
+
+**The main limit:** one model has been installed for real. For 16 others we have a starting profile that nobody has tested with this kit.
+
+## Will it work on mine?
+
+| Machine | Status |
+| --- | --- |
+| Lenovo IdeaCentre Mini X 01Q8X10, Snapdragon X1-26-100 | **Tested.** Three machines in daily use since September 2026. Firmware included |
+| Lenovo IdeaCentre Mini X (X1P-64-100), IdeaPad 5 2-in-1, Slim 3, Slim 5x | Untested profile |
+| Microsoft Surface Pro 11, Surface Pro 12-inch | Untested profile |
+| HP EliteBook 6 G1q, OmniBook 5, OmniBook X14 | Untested profile |
+| Acer Swift Go 14 AI, ASUS Vivobook S15/14/16, Medion SPRCHRGD 14 S1 | Untested profile |
+| Snapdragon Dev Kit for Windows | Untested profile |
+| Anything else | [Add a device](docs/add-a-device.md) |
+
+On the tested machine the wired network, Wi-Fi, SSD, graphics, NPU and USB4 work. Analogue sound does not. The kernel is unsigned, so Secure Boot must be off.
+
+## Start here
+
+You need Python 3.11 or later on macOS or Linux. This changes nothing on your computer:
+
+```sh
+git clone https://github.com/abliter8-ai/snapdragonx1-linux.git
+cd snapdragonx1-linux
+python3 snapkit.py verify
+```
+
+It checks every firmware file against its recorded hash, and that the set covers what the device tree asks for. It ends with `17 profiles are complete`.
+
+Then, **before you erase Windows**, save the drivers from the machine with [`windows/capture.ps1`](windows/capture.ps1). They are the one thing you cannot easily get back.
+
+## The whole process
+
+| Step | Command | Where |
+| --- | --- | --- |
+| Save the drivers and identify the machine | `capture.ps1`, `snapkit.py probe` | Windows |
+| Build an installer for it | `snapkit.py build` | Your other computer |
+| Write the stick and read it back | `snapkit.py write-usb` | Your other computer |
+| Install Ubuntu, and do not restart | Ubuntu installer | The machine |
+| Add the kernel, device tree and firmware | `prepare.sh` | The machine |
+| Restart and check | `snapkit-check` | The machine |
+
+**[Full instructions](docs/install.md)** · [Troubleshooting](docs/troubleshooting.md) · [NPU](docs/npu.md) · [USB4 and RDMA](docs/usb4.md)
+
+## What we learned
+
+- **"Installation successful" is not true yet.** The installed system has no device tree. Run `prepare.sh` before the first restart.
+- **Do not trust the USB writer.** balenaEtcher reported success on a stick that was missing its last gigabyte. Our tool reads back every byte.
+- **The device tree tells you which firmware it needs.** So `snapkit.py capture` reads it, and picks those files out of a Windows driver folder. On our saved drivers it finds the same 11 files we first collected by hand.
+- **Fixed package sets go stale.** Our first kit carried 215 packages and failed when the installer had already fetched newer ones. This one uses the Ubuntu archive, so it needs a network.
+- **A kernel installed by hand breaks `apt` later.** Ubuntu's `flash-kernel` fails when no package owns the kernel, and every update then ends with an error. One setting fixes it, and `prepare.sh` makes it.
+- **Ubuntu 26.04 builds its boot image with `dracut`.** Instructions written for `initramfs-tools` hooks are silently ignored.
+
+## What has been tested
+
+The three machines were installed with an earlier version of these scripts. This public version is a rewrite. It has been tested by building a real installer image, and by running `prepare.sh` on an Ubuntu 26.04 ARM64 disk in a virtual machine. **It has not yet installed a physical machine from start to finish,** and `capture.ps1` has not been run on Windows. If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
+
+## Large files
+
+`snapkit.py` downloads these when needed and checks each against the hash in [`downloads.json`](downloads.json).
+
+| File | Size | What it is |
+| --- | ---: | --- |
+| `base_iso` | 5.2 GB | Ubuntu 26.04.1 with extra device trees |
+| `kernel` | 307 MB | Linux 7.2.2 for Snapdragon X |
+| `usb4_kernel` | 165 MB | Linux 7.3.6 with USB4, and its source patch |
+| `drivers` | 271 MB | Windows driver packages from the tested machine |
+
+## Help, credits and licence
+
+Ask in [Issues](https://github.com/abliter8-ai/snapdragonx1-linux/issues). Include the output of `snapkit.py probe` and `snapkit-check`.
+
+The kernel and base image are the work of [Jens Glathe](https://github.com/jglathe/linux_ms_dev_kit). The RDMA driver comes from [Hellas](https://github.com/hellas-ai/thunderbolt-ibverbs). Our own code is MIT. The firmware, kernels and vendored driver keep their own terms: see [NOTICE](NOTICE.md).
