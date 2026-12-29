@@ -1,4 +1,6 @@
-**Agents** · Read [AGENTS.md](./AGENTS.md) before setup.
+**Agents** · Read [AGENTS.md](./AGENTS.md) before setup. [Project data](./docs/abliter8/repo.json)
+
+![Linux on Snapdragon X. Save the firmware from Windows first, then Ubuntu runs the computer.](./docs/abliter8/hero.png)
 
 # Linux on Snapdragon X
 
@@ -20,7 +22,22 @@ These machines are unusually hard to install Linux on. A standard installer fini
 | Snapdragon Dev Kit for Windows | Untested profile |
 | Anything else | [Add a device](docs/add-a-device.md) |
 
-On the tested machine the wired network, Wi-Fi, SSD, graphics, NPU and USB4 work. Analogue sound does not. The kernel is unsigned, so Secure Boot must be off.
+The kernel is unsigned, so Secure Boot must be off.
+
+## What works after the install?
+
+We read this from the drivers on our three Lenovo minis on 29 December 2026. Each bar is one machine.
+
+![The SSD, graphics, NPU, Wi-Fi and USB4 worked on all three machines. The wired network was up on two. Sound worked on none.](./docs/abliter8/works.png)
+
+| Part | Working | Note |
+| --- | ---: | --- |
+| SSD, graphics, NPU, Wi-Fi | 3 of 3 | |
+| USB4 link | 3 of 3 | Needs the [separate kernel](docs/usb4.md) |
+| Wired network | 2 of 3 | The third had no cable signal and was using Wi-Fi |
+| Sound | 0 of 3 | No sound card is detected |
+
+That is enough for a small server or a local AI machine, not for a media PC. [How each part was read](docs/tested-hardware.md)
 
 ## Start here
 
@@ -48,6 +65,16 @@ Then, **before you erase Windows**, save the drivers from the machine with [`win
 | Restart and check | `snapkit-check` | The machine |
 
 **[Full instructions](docs/install.md)** · [Troubleshooting](docs/troubleshooting.md) · [NPU](docs/npu.md) · [USB4 and RDMA](docs/usb4.md)
+
+```mermaid
+flowchart LR
+    A["Save drivers<br/>in Windows"] --> B["Build and<br/>check the stick"]
+    B --> C["Install Ubuntu"]
+    C --> D{"prepare.sh<br/>was run?"}
+    D -->|Yes| E["Restart into Ubuntu"]
+    D -->|No| F["Restart fails:<br/>no device tree"]
+    F -->|"Start the stick again"| D
+```
 
 ## What we learned
 

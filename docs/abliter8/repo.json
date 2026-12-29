@@ -1,0 +1,134 @@
+{
+  "version": 2,
+  "repo": "abliter8-ai/snapdragonx1-linux",
+  "revision": "477b0a9b955a8f0d421d4c154a3aca5b61170c92",
+  "reviewed_on": "2026-12-29",
+  "title": "Linux on Snapdragon X",
+  "type": "installer and knowledge base",
+  "description": "Replace Windows with Ubuntu on a Snapdragon X computer, with graphics, NPU and USB4.",
+  "hero": {
+    "display": "Snapdragon X",
+    "subtitle": "Replace Windows with Ubuntu",
+    "platform": "Ubuntu 26.04  /  ARM64",
+    "provider_icon": "platform.snapdragon",
+    "platform_icon": "system.ubuntu",
+    "split": [
+      {
+        "name": "Before",
+        "verb": "Windows",
+        "caption": "Save its firmware before you erase it"
+      },
+      {
+        "name": "After",
+        "verb": "Ubuntu 26.04"
+      }
+    ],
+    "alt": "Linux on Snapdragon X. Save the firmware from Windows first, then Ubuntu runs the computer."
+  },
+  "purpose": "Replace Windows with Ubuntu 26.04 on a Snapdragon X computer, and get the graphics, the neural processor (NPU) and remote access working.",
+  "limitations": "One model has been installed for real. For 16 others there is a starting profile that nobody has tested with this kit.",
+  "support": [
+    {
+      "system": "Lenovo IdeaCentre Mini X 01Q8X10 · Snapdragon X1-26-100 · 32 GB",
+      "status": "Tested on three machines",
+      "source": "https://github.com/abliter8-ai/snapdragonx1-linux/blob/477b0a9b955a8f0d421d4c154a3aca5b61170c92/docs/tested-hardware.md"
+    },
+    {
+      "system": "16 other Snapdragon X machines",
+      "status": "Untested profile",
+      "source": "https://github.com/abliter8-ai/snapdragonx1-linux/blob/477b0a9b955a8f0d421d4c154a3aca5b61170c92/device-tree/README.md"
+    }
+  ],
+  "checks": [
+    {
+      "requires": "Python 3.11 or later on macOS or Linux.",
+      "command": "git clone https://github.com/abliter8-ai/snapdragonx1-linux.git\ncd snapdragonx1-linux\npython3 snapkit.py verify",
+      "expected": "It ends with `17 profiles are complete`.",
+      "status": "Executed on macOS and Linux",
+      "source": "https://github.com/abliter8-ai/snapdragonx1-linux/blob/477b0a9b955a8f0d421d4c154a3aca5b61170c92/snapkit.py"
+    }
+  ],
+  "charts": {
+    "works": {
+      "type": "tasks",
+      "title": "What works",
+      "caption": "Lenovo IdeaCentre Mini X · X1-26-100 · three machines",
+      "alt": "The SSD, graphics, NPU, Wi-Fi and USB4 worked on all three machines. The wired network was up on two. Sound worked on none.",
+      "method": "Read from the drivers on three installed machines on 29 December 2026.",
+      "source": "https://github.com/abliter8-ai/snapdragonx1-linux/blob/477b0a9b955a8f0d421d4c154a3aca5b61170c92/docs/tested-hardware.md",
+      "source_label": "How each part was read",
+      "takeaway": "Everything needed for a small server or a local AI machine works. Sound does not.",
+      "per_category": 3,
+      "rows": [
+        {
+          "label": "SSD",
+          "short": "SSD",
+          "score": 3
+        },
+        {
+          "label": "Graphics",
+          "short": "Graphics",
+          "score": 3
+        },
+        {
+          "label": "NPU",
+          "short": "NPU",
+          "score": 3
+        },
+        {
+          "label": "Wi-Fi",
+          "short": "Wi-Fi",
+          "score": 3
+        },
+        {
+          "label": "USB4 link",
+          "short": "USB4 link",
+          "score": 3
+        },
+        {
+          "label": "Wired network",
+          "short": "Wired network",
+          "score": 2
+        },
+        {
+          "label": "Sound",
+          "short": "Sound",
+          "score": 0
+        }
+      ]
+    }
+  },
+  "revision_url": "https://github.com/abliter8-ai/snapdragonx1-linux/tree/477b0a9b955a8f0d421d4c154a3aca5b61170c92",
+  "assets_used": [
+    {
+      "id": "brand.wordmark",
+      "label": "abliter8 wordmark",
+      "url": "https://artifacts.abliter8.ai/assets/brand/logo-mark-red.png",
+      "sha256": "dd7c0ec2e9eec30e8b734c358a84d4604dcb39a8a75f5458803ba7743d1265da"
+    },
+    {
+      "id": "brand.bitcount",
+      "label": "Bitcount Grid Single",
+      "url": "https://artifacts.abliter8.ai/assets/fonts/BitcountGridSingle.ttf",
+      "sha256": "34b019141e782d148ae1b71efc6966a27c5af9ad2a5d27f1e3e3de45cfc1b25a"
+    },
+    {
+      "id": "brand.github-sharing-card",
+      "label": "GitHub social template",
+      "url": "https://artifacts.abliter8.ai/a8-github/github-sharing-card.png",
+      "sha256": "723363f90af33cdf1d07322d082a66f4e2595d1f26edc75b935e9084bc351ea3"
+    },
+    {
+      "id": "system.ubuntu",
+      "label": "Ubuntu",
+      "url": "https://get.abliter8.ai/doc-assets/other_icons/ubuntu.png",
+      "sha256": "7fa494fadfd359a183d67fef1eed2875fc4a819d99877b1cc9893a80ec6accea"
+    },
+    {
+      "id": "platform.snapdragon",
+      "label": "Snapdragon",
+      "url": "https://get.abliter8.ai/doc-assets/other_icons/snapdragon.png",
+      "sha256": "e22fe90ad44b13a36e8bf1fc82cefa7b4b74e326799bd1fe53c8fd790915e36f"
+    }
+  ]
+}
