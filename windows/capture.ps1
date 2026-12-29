@@ -17,17 +17,20 @@ $secure = try { Confirm-SecureBootUEFI } catch { $null }
     processor = (Get-CimInstance Win32_Processor).Name; memory_bytes = $system.TotalPhysicalMemory
     secure_boot = $secure; bitlocker = "$((Get-BitLockerVolume -MountPoint $env:SystemDrive -ErrorAction SilentlyContinue).ProtectionStatus)"
 } | ConvertTo-Json | Set-Content -Encoding utf8 (Join-Path $Out 'device.json')
-# Only packages bound to a present device, so that old versions left in the store are not mixed in.
-$infs = Get-CimInstance Win32_PnPSignedDriver | Where-Object { $_.InfName -like 'oem*.inf' } | Select-Object -Expand InfName -Unique
-$store = @(Get-WindowsDriver -Online)
-$packages = @($store | Where-Object { $_.Driver -in $infs -and $_.OriginalFileName -match "\\$Prefix[^\\]*\.inf$" })
-# Extension packages carry the DSP firmware and are not listed as a device's main driver.
-$packages += @($store | Where-Object { $_.OriginalFileName -match "\\$Prefix[^\\]*_ext_[^\\]*\.inf$" })
+# Only packages that a present device uses, so that old versions left in the store are not mixed in. Firmware is
+# often in an extension package, which Windows lists apart from the device's main driver.
+$used = @(Get-CimInstance Win32_PnPSignedDriver | Select-Object -Expand InfName)
+$used += @(Get-PnpDevice -PresentOnly | Get-PnpDeviceProperty -KeyName DEVPKEY_Device_ExtendedConfigurationIds -ErrorAction SilentlyContinue |
+    ForEach-Object { $_.Data } | Where-Object { $_ } | ForEach-Object { ($_ -split ':')[0] })
+# Computer makers rename some Qualcomm packages, so a package that holds firmware counts under any name.
+$packages = @(Get-WindowsDriver -Online | Where-Object { $_.Driver -in $used } | Where-Object {
+    $_.OriginalFileName -match "\\$Prefix[^\\]*\.inf$" -or
+    (Get-ChildItem -Recurse -File (Split-Path $_.OriginalFileName) | Where-Object Extension -in '.mbn', '.elf', '.jsn') })
 if (-not $packages) { throw 'No Qualcomm driver packages found. Is this a Snapdragon machine?' }
 foreach ($folder in ($packages | ForEach-Object { Split-Path $_.OriginalFileName } | Sort-Object -Unique)) {
     Copy-Item -Recurse $folder (Join-Path $Out (Split-Path -Leaf $folder))
 }
-Get-ChildItem -Recurse -File $Out | Get-FileHash -Algorithm SHA256 |
-    ForEach-Object { "$($_.Hash.ToLower())  $($_.Path.Substring($Out.Length + 1).Replace('\','/'))" } |
-    Set-Content -Encoding ascii (Join-Path $Out 'SHA256SUMS')
+$sums = Get-ChildItem -Recurse -File $Out | Get-FileHash -Algorithm SHA256 |
+    ForEach-Object { "$($_.Hash.ToLower())  $($_.Path.Substring($Out.Length + 1).Replace('\','/'))" }
+$sums | Set-Content -Encoding ascii (Join-Path $Out 'SHA256SUMS')
 Write-Host "Saved $(@(Get-ChildItem -Directory $Out).Count) driver packages in $Out. Copy this folder to another drive or to cloud storage."

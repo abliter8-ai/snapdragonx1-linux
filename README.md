@@ -16,7 +16,8 @@ These machines are unusually hard to install Linux on. A standard installer fini
 | --- | --- |
 | Lenovo IdeaCentre Mini X 01Q8X10, Snapdragon X1-26-100 | **Tested.** Three machines in daily use since September 2026. Firmware included |
 | Lenovo IdeaCentre Mini X (X1P-64-100), IdeaPad 5 2-in-1, Slim 3, Slim 5x | Untested profile |
-| Microsoft Surface Pro 11, Surface Pro 12-inch | Untested profile |
+| Microsoft Surface Pro 12-inch | Untested profile. Its drivers were captured and hold all the firmware Linux asks for |
+| Microsoft Surface Pro 11 | Untested profile |
 | HP EliteBook 6 G1q, OmniBook 5, OmniBook X14 | Untested profile |
 | Acer Swift Go 14 AI, ASUS Vivobook S15/14/16, Medion SPRCHRGD 14 S1 | Untested profile |
 | Snapdragon Dev Kit for Windows | Untested profile |
@@ -86,6 +87,7 @@ flowchart LR
 - **"Installation successful" is not true yet.** The installed system has no device tree. Run `prepare.sh` before the first restart.
 - **Do not trust the USB writer.** balenaEtcher reported success on a stick that was missing its last gigabyte. Our tool reads back every byte.
 - **The device tree tells you which firmware it needs.** So `snapkit.py capture` reads it, and picks those files out of a Windows driver folder. On our saved drivers it finds the same 11 files we first collected by hand.
+- **Computer makers rename Qualcomm's drivers.** On a Surface, the audio processor's firmware is in `surfacepro_ext_adsp8380`, so a search for `qc*` misses it. Old versions also stay on the disk. `capture.ps1` asks Windows which packages each device uses.
 - **Fixed package sets go stale.** Our first kit carried 215 packages and failed when the installer had already fetched newer ones. This one uses the Ubuntu archive, so it needs a network.
 - **A kernel installed by hand breaks `apt` later.** Ubuntu's `flash-kernel` fails when no package owns the kernel, and every update then ends with an error. One setting fixes it, and `prepare.sh` makes it.
 - **Ubuntu 26.04 builds its boot image with `dracut`.** Instructions written for `initramfs-tools` hooks are silently ignored.
@@ -96,7 +98,7 @@ The three machines were installed with an earlier version of these scripts. This
 
 | Part | Tested on | Not tested yet |
 | --- | --- | --- |
-| `capture.ps1` | Windows on Intel and ARM test machines, without Qualcomm hardware | A real Snapdragon machine |
+| `capture.ps1` | A Microsoft Surface Pro 12-inch, and Windows test machines | Other makers' machines |
 | `write-usb.ps1` | The same machines, with a virtual disk: it writes, reads back, finds one wrong bit, and refuses the system disk | A real USB stick, and its 5.2 GB download |
 | `snapkit.py kit` | macOS, and Ubuntu 26.04 ARM64 in a container, from the published download | The live session, where it must recognise the machine |
 | `prepare.sh` | An Ubuntu 26.04 ARM64 disk in a virtual machine | A real machine |
