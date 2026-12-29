@@ -1,0 +1,10 @@
+#!/bin/sh
+# initramfs-tools hook: the DSP and GPU firmware must be present before the drivers start.
+set -eu
+[ "${1:-}" = prereqs ] && exit 0
+while read -r name; do
+    src="/lib/firmware/updates/$name"
+    [ -f "$src" ] || { echo "snapkit: missing $src" >&2; exit 1; }
+    mkdir -p "$DESTDIR$(dirname "$src")"
+    cp -a "$src" "$DESTDIR$src"
+done < /etc/snapkit/firmware.list

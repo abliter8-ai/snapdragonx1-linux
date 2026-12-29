@@ -1,0 +1,19 @@
+{
+  "name": "Lenovo IdeaCentre Mini X 01Q8X10 (Purwa)",
+  "status": "tested",
+  "chip": "X1-26-100",
+  "dtb": "purwa-lenovo-ideacentre-mini-01q8x10.dtb",
+  "boot_entry": "Try or Install Lenovo IdeaCentre Mini X Purwa x126100",
+  "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi",
+  "dtb_sha256": "71c26e5830df85be63ab5eb84090916e1f99463eb71cd184d8fb57f26e481b2f",
+  "model": "Lenovo IdeaCentre Mini 01Q8X10 (Purwa)",
+  "dmi": {
+    "product_name": "91B6001CUK",
+    "board_name": "3796"
+  },
+  "tested_on": "Three units, September 2026. Ubuntu 26.04.1, kernel 7.2.2-jg-1-qcom-x1e.",
+  "notes": [
+    "F2, F12 and Delete did not open the firmware settings at power-on. From Windows run: shutdown /r /fw /t 0",
+    "Analogue audio has no topology file."
+  ]
+}
