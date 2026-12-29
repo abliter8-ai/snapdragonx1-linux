@@ -17,7 +17,8 @@ These machines are unusually hard to install Linux on. A standard installer fini
 | Lenovo IdeaCentre Mini X 01Q8X10, Snapdragon X1-26-100 | **Tested.** Three machines in daily use since September 2026. Firmware included |
 | Lenovo IdeaCentre Mini X (X1P-64-100), IdeaPad 5 2-in-1, Slim 3, Slim 5x | Untested profile |
 | Microsoft Surface Pro 12-inch | Untested profile. Its drivers were captured and hold all the firmware Linux asks for |
-| Microsoft Surface Pro 11 | Untested profile |
+| Microsoft Surface Pro 11 (X1P-64-100, LCD) | Untested profile. Its drivers were captured and hold all the firmware Linux asks for |
+| Microsoft Surface Pro 11 (X1E-80-100, OLED) | Untested profile |
 | HP EliteBook 6 G1q, OmniBook 5, OmniBook X14 | Untested profile |
 | Acer Swift Go 14 AI, ASUS Vivobook S15/14/16, Medion SPRCHRGD 14 S1 | Untested profile |
 | Snapdragon Dev Kit for Windows | Untested profile |
@@ -121,7 +122,7 @@ The three machines were installed with an earlier version of these scripts. This
 
 | Part | Tested on | Not tested yet |
 | --- | --- | --- |
-| `capture.ps1` | A Microsoft Surface Pro 12-inch, and Windows test machines | Other makers' machines |
+| `capture.ps1` | A Microsoft Surface Pro 12-inch, a Surface Pro 11 LCD, and Windows test machines | Other makers' machines |
 | `write-usb.ps1` | The same machines, with a virtual disk: it writes, reads back, finds one wrong bit, and refuses the system disk | A real USB stick, and its 5.2 GB download |
 | `snapkit.py kit` | macOS, and Ubuntu 26.04 ARM64 in a container, from the published download | The live session, where it must recognise the machine |
 | Refusing the wrong machine | Emulated ARM64 computers with five hardware identities | A real machine |

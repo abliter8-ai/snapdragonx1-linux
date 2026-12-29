@@ -76,8 +76,9 @@ def known(info, field):
 
 
 def is_machine(device, info):
-    """True if the product and board names in info are the ones recorded for device."""
-    return bool(device.get("dmi")) and all(known(info, k) == v for k, v in device["dmi"].items())
+    """True if info has the names recorded for device, and its processor where two models share the names."""
+    return (bool(device.get("dmi")) and all(known(info, k) == v for k, v in device["dmi"].items())
+            and device.get("processor", "") in known(info, "processor"))
 
 
 def hardware_conflict(device, info):
@@ -86,6 +87,9 @@ def hardware_conflict(device, info):
         found = known(info, field)
         if found and found != wanted:
             return f"its {DMI[field]} is {found}, not {wanted}"
+    processor = known(info, "processor")
+    if processor and device.get("processor", "") not in processor:
+        return f"its processor is {processor}, not {device['processor']}"
     if not device.get("dmi"):
         other = next((d for d in profiles() if is_machine(d, info)), None)
         if other:
@@ -167,6 +171,18 @@ def downloads():
 
 # --- capture -------------------------------------------------------------------------------------
 
+def in_use(versions):
+    """Drop the NPU firmware of the older Qualcomm package when the package that replaced it is there too.
+
+    Windows starts the NPU from qcnspmcdm_ext_cdsp, and can keep an old qcsubsys_ext_cdsp for other devices.
+    """
+    def package(path):
+        return path.parent.name.lower()
+    newer = {v: p for v, p in versions.items() if any(package(f).startswith("qcnspmcdm_ext_cdsp") for f in p)}
+    older = [v for v, p in versions.items() if all(package(f).startswith("qcsubsys_ext_cdsp") for f in p)]
+    return newer if len(newer) == 1 and len(newer) + len(older) == len(versions) else versions
+
+
 def capture(source, dtb, out):
     """Copy the firmware named by dtb, plus its companions, from a Windows driver folder."""
     source, out = Path(source), Path(out)
@@ -185,13 +201,16 @@ def capture(source, dtb, out):
     wanted.update({f"{board}/{n}": False for n in COMPANIONS if f"{board}/{n}" not in wanted})
     files, missing, conflicts = [], [], []
     for name, required in wanted.items():
-        found = index.get(Path(name).name.lower(), [])
+        file = Path(name).name.lower()
+        # Some device trees say adsp_dtb.mbn for the file that Windows calls adsp_dtbs.elf.
+        found = index.get(file) or index.get(file.replace("_dtb.mbn", "_dtbs.elf"), [])
         if not found:
             (missing.append(name) if required else None)
             continue
         versions = {}
         for path in found:
             versions.setdefault(digest(path), []).append(path)
+        versions = in_use(versions)
         if len(versions) > 1:
             conflicts.append((name, versions))
             continue
@@ -311,7 +330,7 @@ def boot_guard(device):
         return f"regexp '^{pattern} *$' \"${variable}\""
     for d in profiles():
         for value in d.get("dmi", {}).values():
-            if not re.fullmatch(r"[A-Za-z0-9 ._-]+", value):
+            if not re.fullmatch(r"[A-Za-z0-9 .,_-]+", value):
                 stop(f"{d['id']}: the name {value} cannot be used in the boot menu")
     lines = ["# Added by snapkit: refuse a machine that this stick is not for, before Ubuntu starts.",
              "smbios --type 1 --get-string 5 --set snapkit_product", "smbios --type 2 --get-string 5 --set snapkit_board",

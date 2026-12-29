@@ -5,5 +5,10 @@
   "dtb": "x1p64100-microsoft-denali.dtb",
   "model": "Microsoft Surface Pro 11th Edition (LCD)",
   "boot_entry": "Try or Install Microsoft Surface Pro 11 X1P-64-100 LCD",
-  "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi"
+  "boot_args": "stubble.dtb_override=false clk_ignore_unused pd_ignore_unused regulator_ignore_unused efi=noruntime id_aa64mmfr0.ecv=1 modprobe.blacklist=gpi",
+  "dmi": {
+    "product_name": "Microsoft Surface Pro, 11th Edition",
+    "board_name": "Microsoft Surface Pro, 11th Edition"
+  },
+  "processor": "X1P64100"
 }

@@ -87,6 +87,41 @@ class Kit(unittest.TestCase):
                 self.assertFalse((self.tmp / "kit").exists())
                 return str(error)
 
+    def test_capture_takes_the_npu_firmware_that_windows_uses(self):
+        names = ["qcom/x/Board/cdsp_dtb.mbn", "qcom/x/Board/qccdsp8380.mbn"]
+        def run(packages):
+            with tempfile.TemporaryDirectory() as folder, mock.patch.object(snapkit, "firmware_names", return_value=names):
+                for package, content in packages.items():
+                    path = Path(folder, "in", package)
+                    path.mkdir(parents=True)
+                    (path / "qccdsp8380.mbn").write_text(content)
+                    (path / "cdsp_dtbs.elf").write_text("tree")
+                with contextlib.redirect_stdout(io.StringIO()):
+                    snapkit.capture(Path(folder, "in"), "any.dtb", Path(folder, "out"))
+                return [Path(folder, "out", n).read_text() for n in names]
+        old, new = "qcsubsys_ext_cdsp8380.inf_arm64_1", "qcnspmcdm_ext_cdsp8380.inf_arm64_"
+        self.assertEqual(run({old: "old", new + "1": "new"}), ["tree", "new"])
+        for unclear in ({new + "1": "a", new + "2": "b"}, {old: "old", new + "1": "new", "other": "x"}):
+            with self.assertRaises(SystemExit):
+                run(unclear)
+
+    def test_models_with_the_same_names_are_told_apart(self):
+        name = "Microsoft Surface Pro, 11th Edition"
+        lcd, oled = (snapkit.profile(f"microsoft-surface-pro-11-{v}") for v in ("lcd", "oled"))
+        machine = {"product_name": name, "board_name": name}
+        plus = machine | {"processor": "Snapdragon(R) X 10-core X1P64100 @ 3.40 GHz"}
+        elite = machine | {"processor": "Snapdragon(R) X Elite - X1E80100 - Qualcomm(R) Oryon(TM) CPU"}
+        self.assertEqual(snapkit.match_profile(plus)["id"], lcd["id"])
+        self.assertEqual(snapkit.match_profile(elite)["id"], oled["id"])
+        self.assertIn("processor", snapkit.hardware_conflict(oled, plus))
+        self.assertIn("processor", snapkit.hardware_conflict(lcd, elite))
+        # Linux does not report the processor name: then the names alone decide nothing, and the started menu entry does.
+        self.assertIsNone(snapkit.match_profile(machine))
+        for device in (lcd, oled):
+            self.assertIsNone(snapkit.hardware_conflict(device, machine))
+            self.assertEqual(snapkit.match_profile(machine | {"model": device["model"]})["id"], device["id"])
+            self.assertIn("Surface Pro, 11th Edition", snapkit.boot_guard(device))
+
     def test_kit_refuses_another_machine(self):
         self.assertIsNone(self.kit(LENOVO))
         self.assertIsNone(self.kit(LENOVO, PURWA))
