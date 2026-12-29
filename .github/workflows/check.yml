@@ -12,6 +12,12 @@ jobs:
       - run: cd device-tree && sha256sum --quiet -c SHA256SUMS
       - run: cd npu/cdsp && sha256sum --quiet -c ../SHA256SUMS
       - run: shellcheck -S warning target/*.sh target/firmware-hook usb4/*.sh npu/install.sh tests/*.sh
+  boot-menu:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y qemu-system-arm qemu-efi-aarch64 grub-efi-arm64-bin grub-common
+      - run: bash tests/boot-guard-vm.sh
   windows:
     strategy:
       fail-fast: false

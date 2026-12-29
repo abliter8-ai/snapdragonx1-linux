@@ -1,6 +1,7 @@
 #!/bin/bash
 # Runs prepare.sh on a loop disk holding a real Ubuntu 26.04 ARM64 system. It does not boot the result.
 # Use a DISPOSABLE privileged ARM64 container or VM with ubuntu:26.04. About 5 minutes, 10 GB of disk.
+# Make the kit on a Mac or an x86 PC: on another ARM64 Linux machine snapkit.py refuses to, because it is not a Lenovo.
 #   python3 snapkit.py kit --profile lenovo-ideacentre-mini-x-purwa --out snapkit
 #   docker run --rm --privileged -v "$PWD:/kit:ro" ubuntu:26.04 bash /kit/tests/prepare-vm.sh /kit/snapkit
 set -euo pipefail
@@ -43,7 +44,9 @@ sed -i '/ prepare\.sh$/d' SHA256SUMS
 ok() { printf 'ok    %s\n' "$1"; }
 bad() { printf 'FAIL  %s\n' "$1"; exit 1; }
 if bash prepare.sh --check "$target" 2>/dev/null; then bad 'wrong board was accepted'; else ok 'wrong board is refused'; fi
+if bash prepare.sh --machine 2>/dev/null; then bad 'wrong board was accepted before installing'; else ok 'wrong board is refused before installing'; fi
 echo 3796 >"$work/id/board"
+bash prepare.sh --machine >/dev/null && ok 'right machine is accepted before installing'
 bash prepare.sh --check "$target" >/dev/null && ok 'check'
 for pass in first second; do
     bash prepare.sh --apply "$target" --headless --tailscale >"$work/$pass.log" 2>&1 || { tail -20 "$work/$pass.log"; bad "$pass apply"; }

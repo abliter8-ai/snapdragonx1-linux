@@ -6,6 +6,9 @@
 | F2, F12 and Delete do nothing | Seen on the Lenovo mini | `shutdown /r /fw /t 0` in Windows, or `systemctl reboot --firmware-setup` in Linux |
 | Black screen or instant restart after the menu | Wrong menu entry, so the wrong device tree | Choose the entry for the exact machine and chip |
 | The first restart after installing fails | `prepare.sh` was not run | Start the stick again, mount the system at `/target`, run `prepare.sh --apply /target` |
+| `STOP: This machine is not a …`, or `STOP: this stick is only for …` | The product or board name belongs to another machine | Do not install. Run `python3 snapkit.py probe` and [choose or add the right profile](add-a-device.md) |
+| `STOP: Ubuntu was started with the device tree for …` | Another machine's menu entry | Restart and choose the entry that the message names |
+| `snapkit-check` fails on `kernel` or `device tree` | The kernel is not a validated one, or runs with the other kernel's device tree | Start the pinned entry. If you run the [USB4 kernel](usb4.md) and installed before 29 December 2026, update the check as described there |
 | `STOP: The kernel is unsigned` | Secure Boot is on | Turn it off in the firmware settings |
 | `STOP: Use a plain ext4 partition` | Encryption, LVM or Btrfs | Install again on plain ext4 |
 | No GPU or DSP after the first boot | Firmware missing from the initramfs | `sudo lsinitramfs /boot/initrd.img-$(uname -r) \| grep updates/qcom` |

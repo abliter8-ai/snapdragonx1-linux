@@ -63,7 +63,7 @@ Windows already gone? [There are ways round it](docs/install.md#if-windows-is-al
 | Save the drivers | `capture.ps1` | Windows |
 | Make the stick | `write-usb.ps1` | Windows |
 | Firmware settings | `shutdown /r /fw /t 0` | Windows |
-| Prepare the kit | `snapkit.py kit` | Ubuntu, from the stick |
+| Prepare the kit, and check that it is for this machine | `snapkit.py kit`, `prepare.sh --machine` | Ubuntu, from the stick |
 | Install Ubuntu, and do not restart | Ubuntu installer | Ubuntu, from the stick |
 | Add the kernel, device tree and firmware | `prepare.sh` | Ubuntu, from the stick |
 | Restart and check | `snapkit-check` | The finished system |
@@ -127,6 +127,7 @@ The three machines were installed with an earlier version of these scripts. This
 | `capture.ps1` | A Microsoft Surface Pro 12-inch, and Windows test machines | Other makers' machines |
 | `write-usb.ps1` | The same machines, with a virtual disk: it writes, reads back, finds one wrong bit, and refuses the system disk | A real USB stick, and its 5.2 GB download |
 | `snapkit.py kit` | macOS, and Ubuntu 26.04 ARM64 in a container, from the published download | The live session, where it must recognise the machine |
+| Refusing the wrong machine | Emulated ARM64 computers with five hardware identities | A real machine |
 | `prepare.sh` | An Ubuntu 26.04 ARM64 disk in a virtual machine | A real machine |
 
 If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.

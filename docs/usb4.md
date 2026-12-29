@@ -23,6 +23,12 @@ sudo grub-reboot snapkit-7.3.6-omarchy-usb4 && sudo reboot
 
 It becomes a second boot entry, started once. If it fails, a normal restart brings back the standard kernel. We run this kernel on three machines, but installed it by hand. This script has been tested on an Ubuntu disk in a virtual machine, not yet on a real one. Keep a screen connected the first time.
 
+`sudo snapkit-check` accepts this kernel, but only with its own device tree. The installer updates the check for you. If you added the kernel earlier, update it from this folder:
+
+```sh
+sudo install -m 0755 target/check.sh /usr/local/sbin/snapkit-check
+```
+
 The archive also holds the complete patch against Linux 7.3.6 and the build config.
 
 ## Start the link

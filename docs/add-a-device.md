@@ -22,7 +22,7 @@ python3 snapkit.py kit --out ~/kit --untested --from /media/ubuntu/YOUR-DRIVE/sn
 
 The tool reads which firmware files the device tree asks for and copies exactly those. If one is missing, it stops and names it. If the folder holds two different versions of a file, it names both: point `--from` at the driver package that Device Manager showed as in use. Either way, Windows is still there.
 
-If the tool does not recognise the machine, add `--profile` with a name from `python3 snapkit.py devices`.
+If the tool does not recognise the machine, add `--profile` with a name from `python3 snapkit.py devices`. This does not override the hardware check: the tool still refuses if the product or board name contradicts the profile. If you are sure that your machine is the same board under another product name, add a profile for it with its own `dmi` names.
 
 ## Share the result
 
@@ -36,5 +36,5 @@ Open an issue or pull request with `device.json`, the output of `snapkit-check`,
 | `model` | The name inside the device tree |
 | `boot_args` | Kernel arguments, as the image uses them |
 | `status` | `tested` or `untested` |
-| `dmi` | Product and board names. `prepare.sh` refuses any other machine |
+| `dmi` | Product and board names. The kit, a prebuilt stick and `prepare.sh` refuse any other machine. A device tree name never outranks them |
 | `dtb_sha256` | The device tree that was tested |

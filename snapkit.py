@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import platform
 import plistlib
 import re
 import shlex
@@ -65,6 +66,31 @@ def profile(name):
 
 def profiles():
     return [profile(p.stem) for p in sorted((ROOT / "profiles").glob("*.json"))]
+
+
+DMI = {"product_name": "product name", "board_name": "board name"}
+
+
+def known(info, field):
+    return (info.get(field) or "").strip()
+
+
+def is_machine(device, info):
+    """True if the product and board names in info are the ones recorded for device."""
+    return bool(device.get("dmi")) and all(known(info, k) == v for k, v in device["dmi"].items())
+
+
+def hardware_conflict(device, info):
+    """Say why the hardware identity in info rules out device, or return None. An unreadable name rules out nothing."""
+    for field, wanted in device.get("dmi", {}).items():
+        found = known(info, field)
+        if found and found != wanted:
+            return f"its {DMI[field]} is {found}, not {wanted}"
+    if not device.get("dmi"):
+        other = next((d for d in profiles() if is_machine(d, info)), None)
+        if other:
+            return f"it is a {other['name']}"
+    return None
 
 
 def dt_properties(data):
@@ -253,9 +279,12 @@ def make_kit(kit, device, hostname, keys, source):
         shutil.copy(ROOT / "target" / name, kit / name)
     (kit / "authorized_keys").write_text("".join(k + "\n" for k in keys))
     dmi = device.get("dmi", {})
+    # A profile without names of its own can still be ruled out: the machine may be one that another profile names.
+    others = [] if dmi else [f"{d['dmi']['product_name']}|{d['dmi']['board_name']}" for d in profiles() if d.get("dmi")]
     settings = {
         "PROFILE": device["id"], "STATUS": device["status"], "DEVICE_NAME": device["name"], "MODEL": device["model"],
         "DMI_PRODUCT": dmi.get("product_name", ""), "DMI_BOARD": dmi.get("board_name", ""),
+        "OTHER_MACHINES": "\n".join(others), "DTB_SHA256": digest(dtb),
         "TARGET_HOSTNAME": hostname or "", "DTB": device["dtb"], "BOOT_ARGS": device["boot_args"],
         "KERNEL_RELEASE": kernel["release"], "KERNEL_VERSION": kernel["version"]}
     (kit / "profile.env").write_text("".join(f"{k}={shlex.quote(v)}\n" for k, v in settings.items()))
@@ -263,14 +292,66 @@ def make_kit(kit, device, hostname, keys, source):
     (kit / "SHA256SUMS").write_text(sums)
 
 
+def check_machine(device, info):
+    """Stop if this machine is not the one that device describes. prepare.sh --machine makes the same checks."""
+    reason = hardware_conflict(device, info)
+    if reason:
+        stop(f"This machine is not a {device['name']}: {reason}. Do not install with this profile")
+    model = known(info, "model")
+    if model and model != device["model"]:
+        stop(f"Ubuntu was started with the device tree for {model}. Restart and choose: {device['boot_entry']}")
+    if not model or not all(known(info, k) for k in device.get("dmi", {})):
+        print("Note: this machine does not report its full identity, so the profile is not confirmed")
+
+
+def boot_guard(device):
+    """GRUB code that shows the image's menu only if the firmware does not name a different machine."""
+    def test(variable, value):
+        pattern = value.replace(".", r"\.")
+        return f"regexp '^{pattern} *$' \"${variable}\""
+    for d in profiles():
+        for value in d.get("dmi", {}).values():
+            if not re.fullmatch(r"[A-Za-z0-9 ._-]+", value):
+                stop(f"{d['id']}: the name {value} cannot be used in the boot menu")
+    lines = ["# Added by snapkit: refuse a machine that this stick is not for, before Ubuntu starts.",
+             "smbios --type 1 --get-string 5 --set snapkit_product", "smbios --type 2 --get-string 5 --set snapkit_board",
+             'set snapkit_wrong=""']
+    if device.get("dmi"):
+        for variable, field in (("snapkit_product", "product_name"), ("snapkit_board", "board_name")):
+            lines += [f'if regexp "[^ ]" "${variable}"; then',
+                      f"  if {test(variable, device['dmi'][field])}; then true; else set snapkit_wrong=1; fi", "fi"]
+    else:
+        for d in profiles():
+            if d.get("dmi"):
+                lines += [f"if {test('snapkit_product', d['dmi']['product_name'])}; then",
+                          f"  if {test('snapkit_board', d['dmi']['board_name'])}; then set snapkit_wrong=1; fi", "fi"]
+    name = re.sub(r"[^A-Za-z0-9 ._()-]", "", device["name"])
+    return "\n".join(lines + [
+        'if [ -n "$snapkit_wrong" ]; then', "  set timeout=-1",
+        f'  menuentry "STOP: this stick is only for {name}" {{', "    true", "  }",
+        '  menuentry "This machine: $snapkit_product, board $snapkit_board" {', "    true", "  }",
+        '  menuentry "Restart" {', "    reboot", "  }",
+        '  menuentry "UEFI Firmware Settings" {', "    fwsetup", "  }",
+        "else", "  source /boot/grub/snapkit-menu.cfg", "fi"]) + "\n"
+
+
 def kit_command(args):
     if args.profile:
         device = profile(args.profile)
+        # On a Mac or an x86 PC the kit can only be for another machine. prepare.sh checks that one.
+        info = this_machine() if sys.platform.startswith("linux") and platform.machine() == "aarch64" else None
     else:
-        device = match_profile(this_machine())
+        info = this_machine()
+        device = match_profile(info)
         if not device:
             stop("No profile matches this machine. See docs/add-a-device.md, or give --profile")
         print(f"This machine: {device['name']}")
+    if info is not None:
+        check_machine(device, info)
+    if args.source and (Path(args.source) / "device.json").is_file():
+        reason = hardware_conflict(device, read_json(Path(args.source) / "device.json"))
+        if reason:
+            stop(f"The drivers in {args.source} are from another machine than {device['name']}: {reason}")
     keys, out = check_choices(args, device), Path(args.out)
     if out.exists():
         stop(f"{out} already exists")
@@ -284,7 +365,7 @@ def kit_command(args):
         kit = Path(scratch) / "kit"
         make_kit(kit, device, args.hostname, keys, source)
         shutil.copytree(kit, out)
-    print(f"Ready: {out}\nAfter the Ubuntu installer finishes: sudo bash {out}/prepare.sh --check /target")
+    print(f"Ready: {out}\nBefore you install Ubuntu: sudo bash {out}/prepare.sh --machine\nAfter the Ubuntu installer finishes: sudo bash {out}/prepare.sh --check /target")
 
 
 def build(args):
@@ -311,17 +392,20 @@ def build(args):
         entry = device["boot_entry"]
         if f'menuentry "{entry}"' not in menu:
             stop(f"The base image has no boot entry named {entry}")
-        grub = scratch / "grub.cfg"
-        grub.write_text(menu + f'\nset default="{entry}"\nset timeout=15\n')
+        grub, original = scratch / "grub.cfg", scratch / "snapkit-menu.cfg"
+        grub.write_text(boot_guard(device))
+        original.write_text(menu + f'\nset default="{entry}"\nset timeout=15\n')
         lines = [l for l in (scratch / "md5.in").read_text().splitlines()
                  if not re.search(r"\s\.?/?(boot/grub/grub\.cfg|md5sum\.txt)$", l)]
         lines.append(f"{digest(grub, 'md5')}  ./boot/grub/grub.cfg")
+        lines.append(f"{digest(original, 'md5')}  ./boot/grub/snapkit-menu.cfg")
         lines += [f"{digest(p, 'md5')}  ./snapkit/{p.relative_to(kit)}" for p in sorted(kit.rglob("*")) if p.is_file()]
         (scratch / "md5sum.txt").write_text("\n".join(lines) + "\n")
         part = out.with_name(out.name + ".part")
         part.unlink(missing_ok=True)
         xorriso("-abort_on", "FAILURE", "-indev", base, "-outdev", part, "-boot_image", "any", "replay",
                 "-uid", "0", "-gid", "0", "-map", kit, "/snapkit", "-map", grub, "/boot/grub/grub.cfg",
+                "-map", original, "/boot/grub/snapkit-menu.cfg",
                 "-map", scratch / "md5sum.txt", "/md5sum.txt", "-commit", "-end")
         part.replace(out)
     verify_image(out)
@@ -436,12 +520,14 @@ def read(path):
         return ""
 
 
+def read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+
+
 def match_profile(info):
-    for device in profiles():
-        dmi = device.get("dmi")
-        if dmi and all(info.get(k) == v for k, v in dmi.items()):
-            return device
-    return next((d for d in profiles() if d.get("model") and d["model"] == info.get("model")), None)
+    """The profile of a machine. The device tree only says which menu entry was started, so it never outranks the hardware."""
+    found = next((d for d in profiles() if is_machine(d, info)), None)
+    return found or next((d for d in profiles() if d["model"] == known(info, "model") and not hardware_conflict(d, info)), None)
 
 
 def this_machine():
@@ -454,11 +540,14 @@ def this_machine():
 
 
 def probe(args):
-    info = json.loads(Path(args.file).read_text(encoding="utf-8-sig")) if args.file else this_machine()
+    info = read_json(args.file) if args.file else this_machine()
     print(json.dumps(info, indent=2))
     found = match_profile(info)
     print(f"Profile: {found['id']} ({found['status']})" if found else
           "No profile matches. See docs/add-a-device.md")
+    for device in profiles():
+        if not found and device["model"] == known(info, "model"):
+            print(f"The device tree is for {device['id']}, but this is another machine: {hardware_conflict(device, info)}")
 
 
 def verify(args):

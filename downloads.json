@@ -34,6 +34,9 @@
     "about": "Seven Qualcomm Windows driver packages, Hexagon libraries and the GenieX 0.5.0 runtime from a Lenovo IdeaCentre Mini X (X1-26-100)"
   },
   "usb4_kernel": {
+    "release": "7.3.6-omarchy-usb4",
+    "dtb": "purwa-lenovo-ideacentre-mini-01q8x10-usb4.dtb",
+    "dtb_sha256": "12451978228bdd240bfeaa2c44a7c6af869f3a6d030093aeeacd762f4027f6fd",
     "name": "usb4-kernel-7.3.6-omarchy-usb4.tar.zst",
     "size": 164976527,
     "sha256": "3cc59d339594c8de3e8c2c85e7feb736e5d8c8fdf9e79faea6abc3d2f672fa34",

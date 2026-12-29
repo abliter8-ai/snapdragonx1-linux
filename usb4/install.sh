@@ -20,6 +20,8 @@ install -D -m 0644 "$work/lib/firmware/qcom/x1e80100/usb4.bin" /usr/lib/firmware
 install -m 0600 "$work/boot/vmlinuz-$release" "/boot/vmlinuz-$release"
 install -m 0644 "$work/boot/config-$release" "/boot/config-$release"
 dtb=purwa-lenovo-ideacentre-mini-01q8x10-usb4.dtb
+# An older snapkit-check knows only the standard kernel.
+install -m 0755 "$(dirname -- "${BASH_SOURCE[0]}")/../target/check.sh" /usr/local/sbin/snapkit-check
 install -D -m 0644 "$work/boot/$dtb" "/boot/snapkit/$release/$dtb"
 depmod "$release"
 update-initramfs -c -k "$release"

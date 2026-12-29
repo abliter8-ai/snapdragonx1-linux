@@ -84,7 +84,13 @@ It recognises the machine, then downloads the kernel (307 MB). For a machine oth
 python3 snapkit.py kit --out ~/kit --untested --from /media/ubuntu/YOUR-DRIVE/snapdragon-capture
 ```
 
-**Do this before you install Ubuntu.** If a firmware file is missing, you find out while Windows is still there.
+Then check that the kit is for this machine:
+
+```sh
+sudo bash ~/kit/prepare.sh --machine
+```
+
+**Do both before you install Ubuntu, and do not install if either one stops.** You then find out about a missing firmware file or a wrong profile while Windows is still there. The kit refuses a machine whose product or board name belongs to a different one, even if you name a profile yourself.
 
 ### 7. Install Ubuntu
 
@@ -121,7 +127,7 @@ Remove the stick when asked.
 sudo snapkit-check
 ```
 
-Every line should start with `ok`. If you used `--tailscale`, run `sudo tailscale up` to join your network.
+Every line should start with `ok`. The check accepts the standard kernel and the optional [USB4 kernel](usb4.md), each only with its own device tree. If you used `--tailscale`, run `sudo tailscale up` to join your network.
 
 Next: [the NPU](npu.md) · [USB4 links and RDMA](usb4.md) · [Troubleshooting](troubleshooting.md)
 
@@ -141,4 +147,4 @@ python3 snapkit.py build --profile lenovo-ideacentre-mini-x-purwa \
 sudo python3 snapkit.py write-usb ubuntu-lenovo-ideacentre-mini-x-purwa-my-snapdragon.iso
 ```
 
-`write-usb` lists the USB disks. Run it again with `--serial` and the serial number of yours. In the live session, skip step 6 and use `/cdrom/snapkit` in place of `~/kit`. To do the rest over SSH, first run `sudo bash /cdrom/snapkit/live-ssh.sh`, which prints the address.
+`write-usb` lists the USB disks. Run it again with `--serial` and the serial number of yours. The stick checks the machine when it starts: on one with a different product or board name it shows `STOP: this stick is only for …` instead of the Ubuntu menu. A machine that reports no names still gets the menu, so in the live session run `sudo bash /cdrom/snapkit/prepare.sh --machine` **before you install**. Then skip step 6 and use `/cdrom/snapkit` in place of `~/kit`. Sticks built before 29 December 2026 do not have these checks: build them again. To do the rest over SSH, first run `sudo bash /cdrom/snapkit/live-ssh.sh`, which prints the address.

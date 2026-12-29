@@ -1,11 +1,14 @@
 #!/bin/bash
 # Run in the live session after the Ubuntu installer finishes and BEFORE the first restart.
+#   prepare.sh --machine                       before installing: is this the machine the kit is for?
 #   prepare.sh --check /target                 inspect only
 #   prepare.sh --apply /target [--headless] [--tailscale]
 set -euo pipefail
 fail() { printf 'STOP: %s\n' "$*" >&2; exit 1; }
-[[ $# -ge 2 && ( $1 == --check || $1 == --apply ) ]] || fail 'Usage: prepare.sh --check|--apply /target [--headless] [--tailscale]'
-mode=$1; target=$(realpath -- "$2"); shift 2
+[[ ( $# == 1 && $1 == --machine ) || ( $# -ge 2 && ( $1 == --check || $1 == --apply ) ) ]] ||
+    fail 'Usage: prepare.sh --machine, or prepare.sh --check|--apply /target [--headless] [--tailscale]'
+mode=$1; shift
+if [[ $mode != --machine ]]; then target=$(realpath -- "$1"); shift; fi
 headless=0 tailscale=0
 for option; do case $option in --headless) headless=1;; --tailscale) tailscale=1;; *) fail "Unknown option $option";; esac; done
 kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -15,11 +18,15 @@ kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=/dev/null
 . "$kit/profile.env"
 [[ $(tr -d '\0' </proc/device-tree/model) == "$MODEL" ]] || fail "Boot the menu entry for $DEVICE_NAME."
-[[ -z $DMI_PRODUCT || $(cat /sys/class/dmi/id/product_name) == "$DMI_PRODUCT" ]] || fail "This is not a $DMI_PRODUCT."
-[[ -z $DMI_BOARD || $(cat /sys/class/dmi/id/board_name) == "$DMI_BOARD" ]] || fail "The board is not $DMI_BOARD."
+product=$(sed 's/ *$//' /sys/class/dmi/id/product_name || true)
+board=$(sed 's/ *$//' /sys/class/dmi/id/board_name || true)
+[[ -z $DMI_PRODUCT || $product == "$DMI_PRODUCT" ]] || fail "This is not a $DMI_PRODUCT. It says: ${product:-nothing}."
+[[ -z $DMI_BOARD || $board == "$DMI_BOARD" ]] || fail "The board is not $DMI_BOARD. It says: ${board:-nothing}."
+if grep -qxF -- "$product|$board" <<<"$OTHER_MACHINES"; then fail "This kit is for $DEVICE_NAME, but this is a $product."; fi
 if mokutil --sb-state 2>/dev/null | grep -q 'SecureBoot enabled'; then
     fail 'The kernel is unsigned. Turn Secure Boot off.'
 fi
+if [[ $mode == --machine ]]; then printf 'This kit is for this machine: %s.\n' "$DEVICE_NAME"; exit 0; fi
 [[ $target != / ]] && mountpoint -q "$target" || fail 'Mount the installed system first.'
 # shellcheck source=/dev/null
 (. "$target/etc/os-release"; [[ $ID == ubuntu && $VERSION_ID == 26.04 ]]) || fail 'The target is not Ubuntu 26.04.'
