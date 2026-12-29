@@ -89,20 +89,24 @@ Once Linux is running, there are two engines to try. We built this toolkit becau
 - **[MISFIT](https://github.com/abliter8-ai/misfit)** is our Rust engine for running large language models on your own hardware.
 - **[snapFIT](https://github.com/abliter8-ai/snapFIT)** is our llama.cpp-based engine for Snapdragon X. All the models below were tested with it.
 
-We also publish [FITQ2 models](https://huggingface.co/abliter8-ai) prepared for these machines:
+We also publish [FITQ2 models](https://huggingface.co/abliter8-ai), which are compressed enough to fit these machines:
 
-| Model | Download | MISFIT | snapFIT |
-| --- | ---: | --- | --- |
-| Gemma 4 12B · [3.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-3.5bpw-SNAP-GGUF) or [2.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-2.5bpw-SNAP-GGUF) | 13.7 GB | In progress | Tested |
-| NemoChonk Nano 95B · [1.9 bpw](https://huggingface.co/abliter8-ai/Mistral5-Nemochonk-Nano-FITQ2-1.9bpw-SNAP-GGUF) | 26.7 GB | Passes the file check | Tested |
-| Inkling 2 Mini, abliterated · [3.5 bpw](https://huggingface.co/abliter8-ai/Inkling-2-Mini-abliterated-FITQ2-3.5bpw-SNAP-GGUF) | 27.8 GB | Passes the file check | Tested |
-| Qwen 3.8 27B Heretic · [2.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-2.5bpw-SNAP-GGUF) or [3.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-3.5bpw-SNAP-GGUF) | 29.0 GB | Passes the file check | Tested |
+| Model | FITQ2 checkpoint | Packed file we tested | snapFIT | MISFIT |
+| --- | ---: | ---: | --- | --- |
+| [Gemma 4 12B · 2.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-2.5bpw) | 5.3 GB | 5.5 GB | Tested | In progress |
+| [Gemma 4 12B · 3.5 bpw](https://huggingface.co/abliter8-ai/Gemma-4-12B-it-FITQ2-3.5bpw) | 6.6 GB | 7.1 GB | Tested | In progress |
+| [Qwen 3.8 27B Heretic · 2.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-2.5bpw) | 10.8 GB | 10.9 GB | Tested | In progress |
+| [Inkling 2 Mini, abliterated · 3.5 bpw](https://huggingface.co/abliter8-ai/Inkling-2-Mini-abliterated-FITQ2-3.5bpw) | 11.5 GB | 11.4 GB | Tested | Tested |
+| [Gemma 4 31B Heretic · 3.0 bpw](https://huggingface.co/abliter8-ai/Gemma-4-31B-it-Heretic-FITQ2-3.0bpw) | 14.0 GB | 14.5 GB | Tested | In progress |
+| [Qwen 3.8 27B Heretic · 3.5 bpw](https://huggingface.co/abliter8-ai/Qwen3.8-27B-Heretic-FITQ2-3.5bpw) | 15.2 GB | 14.8 GB | Tested, but slows in long sessions | In progress |
+| [NemoChonk Nano 95B · 1.9 bpw](https://huggingface.co/abliter8-ai/Mistral5-Nemochonk-Nano-FITQ2-1.9bpw) | 26.9 GB | 26.7 GB | Tested | Tested |
 
-We are working on MISFIT support for Gemma 4 12B. Until then, use snapFIT for it.
+**Neither engine reads the checkpoints directly.** They need a packed GGUF file:
 
-**Start with Gemma 4 12B at 3.5 bpw.** It is the smallest download and was the fastest of the Gemma and Qwen models. For Qwen, choose 2.5 bpw: the 3.5 version slowed down badly in a long test.
+- **NemoChonk:** [download the packed file](https://huggingface.co/abliter8-ai/Mistral5-Nemochonk-Nano-FITQ2-1.9bpw-SNAP-GGUF).
+- **The others:** make it with snapFIT's [`pack_snap_fitq2_generic.py`](https://github.com/abliter8-ai/snapFIT/blob/main/tools/pack_snap_fitq2_generic.py). The `SNAP-GGUF` downloads for Gemma 12B, Qwen and Inkling are larger 8-bit copies (13.7 to 29 GB), not these packed files.
 
-All of these were tested on a Snapdragon X machine with **32 GB of memory**. Each model's page has its speeds and memory use. The Gemma and Qwen files are 8-bit GGUF copies of the FITQ2 models, so both versions are the same size. [Set up the NPU](docs/npu.md) first if you want to use it.
+**Start with Gemma 4 12B at 3.5 bpw.** It was the fastest in our [snapFIT tests](https://github.com/abliter8-ai/snapFIT#how-fast-will-it-write). All tests used Snapdragon X machines with **32 GB of memory**. A model needs more memory than its file size, for the conversation and working space. [Set up the NPU](docs/npu.md) first if you want to use it.
 
 ## What we learned
 
