@@ -11,7 +11,7 @@
 | No GPU or DSP after the first boot | Firmware missing from the initramfs | `sudo lsinitramfs /boot/initrd.img-$(uname -r) \| grep updates/qcom` |
 | `failed to open session … 0x80000580` | The NPU's support libraries are missing | Install them: [NPU](npu.md) |
 | Every `apt` run ends with errors for `flash-kernel` and `dracut` | A kernel was installed by hand, so no package owns it | `echo none \| sudo tee /etc/flash-kernel/machine`, then `sudo dpkg --configure -a`. `prepare.sh` sets this for you |
-| No analogue sound | No audio topology file for this device | Known gap |
+| No sound | No sound card is detected on the tested machine | Known gap |
 
 ## Why the boot entry looks the way it does
 
