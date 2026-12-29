@@ -10,21 +10,19 @@ The kernel in the image also recognises some machines by itself, through the ent
 
 ## Try an untested profile
 
-Start the live session from the plain base image first. It changes nothing on the disk, and shows whether the screen, storage, keyboard and network work. Stop there if they do not.
+Follow [the install guide](install.md), with three differences:
 
-Then collect the firmware. Run `windows/capture.ps1` on the machine, copy the folder over, and pick the machine's file from [`device-tree/`](../device-tree/README.md):
-
-```sh
-python3 snapkit.py capture --from snapdragon-capture \
-  --dtb device-tree/x1p42100-hp-omnibook-x14.dtb --out my-firmware
-```
-
-`capture` reads which files the device tree asks for and copies exactly those. If the folder holds two different versions of a file, it stops and names both. Point `--from` at the driver package that Device Manager shows as in use.
+1. **In Windows, `capture.ps1` is essential.** Keep its folder on a second USB stick or in cloud storage. The Ubuntu stick is erased when it is written, and the internal disk is erased later.
+2. **In the live session, look around before you install.** It changes nothing on the disk, and shows whether the screen, storage, keyboard and network work. Stop there if they do not.
+3. **Prepare the kit with your drivers:**
 
 ```sh
-python3 snapkit.py build --profile hp-omnibook-x14-fe1 --untested \
-  --firmware my-firmware --hostname my-laptop --ssh-key ~/.ssh/id_ed25519.pub
+python3 snapkit.py kit --out ~/kit --untested --from /media/ubuntu/YOUR-DRIVE/snapdragon-capture
 ```
+
+The tool reads which firmware files the device tree asks for and copies exactly those. If one is missing, it stops and names it. If the folder holds two different versions of a file, it names both: point `--from` at the driver package that Device Manager showed as in use. Either way, Windows is still there.
+
+If the tool does not recognise the machine, add `--profile` with a name from `python3 snapkit.py devices`.
 
 ## Share the result
 

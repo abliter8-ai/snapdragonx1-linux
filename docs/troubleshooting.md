@@ -2,7 +2,7 @@
 
 | What you see | Cause | What to do |
 | --- | --- | --- |
-| Windows starts, not the stick | The stick is incomplete, or USB is not first in the boot order | Write it with `write-usb`, which reads it back |
+| Windows starts, not the stick | The stick is incomplete, or USB is not first in the boot order | Write it with `write-usb.ps1` (Windows) or `snapkit.py write-usb`, which read it back |
 | F2, F12 and Delete do nothing | Seen on the Lenovo mini | `shutdown /r /fw /t 0` in Windows, or `systemctl reboot --firmware-setup` in Linux |
 | Black screen or instant restart after the menu | Wrong menu entry, so the wrong device tree | Choose the entry for the exact machine and chip |
 | The first restart after installing fails | `prepare.sh` was not run | Start the stick again, mount the system at `/target`, run `prepare.sh --apply /target` |

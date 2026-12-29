@@ -41,7 +41,7 @@ That is enough for a small server or a local AI machine, not for a media PC. [Ho
 
 ## What you do in Windows, before you erase it
 
-**Windows must still be there when you begin.** You can do everything on the Snapdragon computer itself, with one USB stick. No second computer is needed.
+**Windows must still be there when you begin.** You can do everything on the Snapdragon computer itself. No second computer is needed, only a USB stick of 16 GB or more.
 
 1. **Back up** your files, and save your BitLocker recovery key.
 2. **Save the drivers** with [`capture.ps1`](windows/capture.ps1). They contain firmware that Linux needs.
@@ -92,7 +92,16 @@ flowchart LR
 
 ## What has been tested
 
-The three machines were installed with an earlier version of these scripts. This public version is a rewrite. @@TESTED@@ If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
+The three machines were installed with an earlier version of these scripts. This public version is a rewrite. **It has not yet installed a physical machine from start to finish.**
+
+| Part | Tested on | Not tested yet |
+| --- | --- | --- |
+| `capture.ps1` | Windows on Intel and ARM test machines, without Qualcomm hardware | A real Snapdragon machine |
+| `write-usb.ps1` | The same machines, with a virtual disk: it writes, reads back, finds one wrong bit, and refuses the system disk | A real USB stick, and its 5.2 GB download |
+| `snapkit.py kit` | macOS | The live Ubuntu session |
+| `prepare.sh` | An Ubuntu 26.04 ARM64 disk in a virtual machine | A real machine |
+
+If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
 
 ## Large files
 
