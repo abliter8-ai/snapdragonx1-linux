@@ -4,7 +4,12 @@ $root = Split-Path $PSScriptRoot
 $work = Join-Path $env:TEMP 'snapkit-test'
 New-Item -ItemType Directory $work | Out-Null
 $ps = (Get-Process -Id $PID).Path
-function Run { & $ps -NoProfile -ExecutionPolicy Bypass -File @args 2>&1 | Out-String | Tee-Object -Variable text | Out-Host; $script:code = $LASTEXITCODE; $script:text = $text }
+function Run {
+    $ErrorActionPreference = 'Continue'  # a refusal writes to stderr, which must not end this test
+    $script:text = & $ps -NoProfile -ExecutionPolicy Bypass -File @args 2>&1 | Out-String
+    $script:code = $LASTEXITCODE
+    Write-Host $script:text
+}
 function Check($name, $good) { if ($good) { "ok    $name" } else { throw "FAIL  $name" } }
 
 # An image with an odd length, larger than several blocks, that starts with a real partition table.
