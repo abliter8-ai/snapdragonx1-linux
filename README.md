@@ -98,7 +98,7 @@ The three machines were installed with an earlier version of these scripts. This
 | --- | --- | --- |
 | `capture.ps1` | Windows on Intel and ARM test machines, without Qualcomm hardware | A real Snapdragon machine |
 | `write-usb.ps1` | The same machines, with a virtual disk: it writes, reads back, finds one wrong bit, and refuses the system disk | A real USB stick, and its 5.2 GB download |
-| `snapkit.py kit` | macOS | The live Ubuntu session |
+| `snapkit.py kit` | macOS, and Ubuntu 26.04 ARM64 in a container, from the published download | The live session, where it must recognise the machine |
 | `prepare.sh` | An Ubuntu 26.04 ARM64 disk in a virtual machine | A real machine |
 
 If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
