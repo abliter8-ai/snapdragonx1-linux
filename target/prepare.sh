@@ -125,18 +125,22 @@ chroot "$target" grub-script-check /boot/grub/grub.cfg
 grep -Fq -- "--id '$entry'" "$target/boot/grub/grub.cfg" || fail 'The boot entry is missing from grub.cfg.'
 
 # Remote access.
-printf '%s\n' "$TARGET_HOSTNAME" >"$target/etc/hostname"
-sed -i '/^127\.0\.1\.1[[:space:]]/d' "$target/etc/hosts"
-printf '127.0.1.1 %s\n' "$TARGET_HOSTNAME" >>"$target/etc/hosts"
+if [[ -n $TARGET_HOSTNAME ]]; then
+    printf '%s\n' "$TARGET_HOSTNAME" >"$target/etc/hostname"
+    sed -i '/^127\.0\.1\.1[[:space:]]/d' "$target/etc/hosts"
+    printf '127.0.1.1 %s\n' "$TARGET_HOSTNAME" >>"$target/etc/hosts"
+fi
 chroot "$target" apt-get -q update
 chroot "$target" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends openssh-server
-install -d -m 0700 "$target$login_home/.ssh"
-touch "$target$login_home/.ssh/authorized_keys"
-while IFS= read -r key; do
-    grep -qxF "$key" "$target$login_home/.ssh/authorized_keys" || printf '%s\n' "$key" >>"$target$login_home/.ssh/authorized_keys"
-done <"$kit/authorized_keys"
-chmod 0600 "$target$login_home/.ssh/authorized_keys"
-chown -R "1000:$login_group" "$target$login_home/.ssh"
+if [[ -s $kit/authorized_keys ]]; then
+    install -d -m 0700 "$target$login_home/.ssh"
+    touch "$target$login_home/.ssh/authorized_keys"
+    while IFS= read -r key; do
+        grep -qxF "$key" "$target$login_home/.ssh/authorized_keys" || printf '%s\n' "$key" >>"$target$login_home/.ssh/authorized_keys"
+    done <"$kit/authorized_keys"
+    chmod 0600 "$target$login_home/.ssh/authorized_keys"
+    chown -R "1000:$login_group" "$target$login_home/.ssh"
+fi
 systemctl --root="$target" enable ssh.service
 if ((tailscale)); then
     base=https://pkgs.tailscale.com/stable/ubuntu/resolute

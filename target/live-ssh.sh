@@ -7,6 +7,7 @@ kit=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 [[ $EUID == 0 ]] || fail 'Run with sudo.'
 [[ $(findmnt -nro FSTYPE /) == overlay ]] || fail 'This is not the live USB session.'
 (cd "$kit" && sha256sum --quiet -c SHA256SUMS) || fail 'The kit on this USB stick is damaged.'
+[[ -s $kit/authorized_keys ]] || fail 'This kit has no SSH key.'
 # shellcheck source=/dev/null
 . "$kit/profile.env"
 [[ $(tr -d '\0' </proc/device-tree/model) == "$MODEL" ]] || fail "Boot the menu entry for $DEVICE_NAME."

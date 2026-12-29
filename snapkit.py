@@ -5,7 +5,8 @@
   probe      identify this machine (Linux) and match it to a profile
   fetch      download and check the files a profile needs
   capture    pick the firmware a device tree asks for out of a Windows driver folder
-  build      make an installer image for one profile
+  kit        prepare the setup kit inside the live Ubuntu session (no second computer needed)
+  build      make an installer image that already holds the kit
   write-usb  write an image to a USB stick, then read all of it back
   verify     check the repository's own files, or a finished image
 """
@@ -220,15 +221,75 @@ def extract(iso, pairs):
     xorriso(*args)
 
 
-def build(args):
-    device, items = profile(args.profile), downloads()
+def check_choices(args, device):
+    """Return the public keys, after refusing an untested device, a bad hostname or a bad key."""
     if device["status"] != "tested" and not args.untested:
         stop(f"{device['name']} has never been installed with this kit. Add --untested to continue")
-    if not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", args.hostname):
+    if args.hostname and not re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", args.hostname):
         stop("Hostname must use lower-case letters, digits and hyphens")
+    if not args.ssh_key:
+        return []
     keys = [l.strip() for l in Path(args.ssh_key).read_text().splitlines() if l.strip() and l[0] != "#"]
     if not keys or not all(re.match(r"(ssh-(ed25519|rsa)|ecdsa-sha2-\S+|sk-\S+) [A-Za-z0-9+/=]+", k) for k in keys):
         stop("--ssh-key must be a public key file, such as ~/.ssh/id_ed25519.pub")
+    return keys
+
+
+def make_kit(kit, device, hostname, keys, source):
+    """Fill the empty folder kit with everything prepare.sh needs."""
+    (kit / "kernel").mkdir(parents=True)
+    dtb = kit / device["dtb"]
+    shutil.copyfile(ROOT / "device-tree" / device["dtb"], dtb)
+    if device.get("dtb_sha256") and digest(dtb) != device["dtb_sha256"]:
+        stop("The device tree is not the tested one")
+    for entry in check_firmware(source, dtb) + [{"path": "firmware.json"}]:
+        target = kit / "firmware" / entry["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / entry["path"], target)
+    kernel = downloads()["kernel"]
+    for item in kernel["packages"]:
+        shutil.copyfile(fetch(item), kit / "kernel" / item["name"])
+    for name in ("live-ssh.sh", "prepare.sh", "check.sh", "firmware-hook"):
+        shutil.copy(ROOT / "target" / name, kit / name)
+    (kit / "authorized_keys").write_text("".join(k + "\n" for k in keys))
+    dmi = device.get("dmi", {})
+    settings = {
+        "PROFILE": device["id"], "STATUS": device["status"], "DEVICE_NAME": device["name"], "MODEL": device["model"],
+        "DMI_PRODUCT": dmi.get("product_name", ""), "DMI_BOARD": dmi.get("board_name", ""),
+        "TARGET_HOSTNAME": hostname or "", "DTB": device["dtb"], "BOOT_ARGS": device["boot_args"],
+        "KERNEL_RELEASE": kernel["release"], "KERNEL_VERSION": kernel["version"]}
+    (kit / "profile.env").write_text("".join(f"{k}={shlex.quote(v)}\n" for k, v in settings.items()))
+    sums = "".join(f"{digest(p)}  {p.relative_to(kit)}\n" for p in sorted(kit.rglob("*")) if p.is_file())
+    (kit / "SHA256SUMS").write_text(sums)
+
+
+def kit_command(args):
+    if args.profile:
+        device = profile(args.profile)
+    else:
+        device = match_profile(this_machine())
+        if not device:
+            stop("No profile matches this machine. See docs/add-a-device.md, or give --profile")
+        print(f"This machine: {device['name']}")
+    keys, out = check_choices(args, device), Path(args.out)
+    if out.exists():
+        stop(f"{out} already exists")
+    source = ROOT / "firmware" / device["id"]
+    with tempfile.TemporaryDirectory(prefix="snapkit-") as scratch:
+        if args.source:
+            source = Path(scratch) / "firmware"
+            capture(args.source, ROOT / "device-tree" / device["dtb"], source)
+        elif not source.is_dir():
+            stop(f"The firmware for {device['name']} is not in this repository. Give the folder from capture.ps1 with --from")
+        kit = Path(scratch) / "kit"
+        make_kit(kit, device, args.hostname, keys, source)
+        shutil.copytree(kit, out)
+    print(f"Ready: {out}\nAfter the Ubuntu installer finishes: sudo bash {out}/prepare.sh --check /target")
+
+
+def build(args):
+    device, items = profile(args.profile), downloads()
+    keys = check_choices(args, device)
     out = Path(args.out or f"ubuntu-{args.profile}-{args.hostname}.iso")
     if out.exists():
         stop(f"{out} already exists")
@@ -238,35 +299,13 @@ def build(args):
 
     with tempfile.TemporaryDirectory(prefix="snapkit-") as scratch:
         scratch = Path(scratch)
-        kit = scratch / "snapkit"
-        (kit / "kernel").mkdir(parents=True)
-        dtb = kit / device["dtb"]
+        kit, dtb = scratch / "snapkit", scratch / "image.dtb"
         extract(base, [("/md5sum.txt", scratch / "md5.in"), ("/boot/grub/grub.cfg", scratch / "grub.in"),
                        ("/" + device["dtb"], dtb)])
-        if device.get("dtb_sha256") and digest(dtb) != device["dtb_sha256"]:
-            stop("The device tree in the base image is not the tested one")
-        model = dt_strings(dt_properties(dtb.read_bytes())["/model"])[0]
-        source = Path(args.firmware) if args.firmware else ROOT / "firmware" / args.profile
-        entries = check_firmware(source, dtb)
-        for entry in entries + [{"path": "firmware.json"}]:
-            target = kit / "firmware" / entry["path"]
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(source / entry["path"], target)
-        kernel = items["kernel"]
-        for item in kernel["packages"]:
-            shutil.copyfile(fetch(item), kit / "kernel" / item["name"])
-        for name in ("live-ssh.sh", "prepare.sh", "check.sh", "firmware-hook"):
-            shutil.copy(ROOT / "target" / name, kit / name)
-        (kit / "authorized_keys").write_text("\n".join(keys) + "\n")
-        dmi = device.get("dmi", {})
-        settings = {
-            "PROFILE": args.profile, "STATUS": device["status"], "DEVICE_NAME": device["name"], "MODEL": model,
-            "DMI_PRODUCT": dmi.get("product_name", ""), "DMI_BOARD": dmi.get("board_name", ""),
-            "TARGET_HOSTNAME": args.hostname, "DTB": device["dtb"], "BOOT_ARGS": device["boot_args"],
-            "KERNEL_RELEASE": kernel["release"], "KERNEL_VERSION": kernel["version"]}
-        (kit / "profile.env").write_text("".join(f"{k}={shlex.quote(v)}\n" for k, v in settings.items()))
-        sums = "".join(f"{digest(p)}  {p.relative_to(kit)}\n" for p in sorted(kit.rglob("*")) if p.is_file())
-        (kit / "SHA256SUMS").write_text(sums)
+        if digest(dtb) != digest(ROOT / "device-tree" / device["dtb"]):
+            stop("The device tree in the base image is not the one in this repository")
+        make_kit(kit, device, args.hostname, keys,
+                 Path(args.firmware) if args.firmware else ROOT / "firmware" / args.profile)
 
         menu = (scratch / "grub.in").read_text()
         entry = device["boot_entry"]
@@ -336,7 +375,7 @@ def usb_disks():
         return [{"device": d["path"], "raw": d["path"], "serial": d["serial"], "size": int(d["size"]),
                  "name": d["model"] or ""} for d in table["blockdevices"]
                 if d["tran"] == "usb" and d["type"] == "disk" and d["serial"]]
-    stop("write-usb supports macOS and Linux. On Windows use Rufus in DD mode")
+    stop("On Windows use windows\\write-usb.ps1")
 
 
 def write_and_check(iso, raw):
@@ -405,16 +444,17 @@ def match_profile(info):
     return next((d for d in profiles() if d.get("model") and d["model"] == info.get("model")), None)
 
 
+def this_machine():
+    if not sys.platform.startswith("linux"):
+        stop("Run this on the Snapdragon machine under Linux, or name the profile or device.json")
+    dmi = "/sys/class/dmi/id/"
+    return {"vendor": read(dmi + "sys_vendor"), "product_name": read(dmi + "product_name"),
+            "product_version": read(dmi + "product_version"), "board_name": read(dmi + "board_name"),
+            "model": read("/proc/device-tree/model"), "kernel": os.uname().release}
+
+
 def probe(args):
-    if args.file:
-        info = json.loads(Path(args.file).read_text(encoding="utf-8-sig"))
-    elif sys.platform.startswith("linux"):
-        dmi = "/sys/class/dmi/id/"
-        info = {"vendor": read(dmi + "sys_vendor"), "product_name": read(dmi + "product_name"),
-                "product_version": read(dmi + "product_version"), "board_name": read(dmi + "board_name"),
-                "model": read("/proc/device-tree/model"), "kernel": os.uname().release}
-    else:
-        stop("Run probe on the Snapdragon machine under Linux, or pass the device.json made by windows/capture.ps1")
+    info = json.loads(Path(args.file).read_text(encoding="utf-8-sig")) if args.file else this_machine()
     print(json.dumps(info, indent=2))
     found = match_profile(info)
     print(f"Profile: {found['id']} ({found['status']})" if found else
@@ -426,7 +466,7 @@ def verify(args):
         return verify_image(args.image)
     names = {}
     for device in profiles():
-        for field in ("name", "status", "chip", "dtb", "boot_entry", "boot_args"):
+        for field in ("name", "status", "chip", "dtb", "model", "boot_entry", "boot_args"):
             if not device.get(field):
                 stop(f"{device['id']}: no {field}")
         if device["dtb"] in names:
@@ -451,6 +491,13 @@ def main():
     p.add_argument("--from", dest="source", required=True, help="Windows DriverStore, or a folder from capture.ps1")
     p.add_argument("--dtb", required=True)
     p.add_argument("--out", required=True)
+    p = commands.add_parser("kit")
+    p.add_argument("--out", required=True)
+    p.add_argument("--profile", help="default: the profile of this machine")
+    p.add_argument("--from", dest="source", help="folder from capture.ps1 (default: firmware/<profile>)")
+    p.add_argument("--hostname", help="default: the name you gave the Ubuntu installer")
+    p.add_argument("--ssh-key", help="public key file allowed to log in (default: password login only)")
+    p.add_argument("--untested", action="store_true")
     p = commands.add_parser("build")
     p.add_argument("--profile", required=True)
     p.add_argument("--hostname", required=True)
@@ -475,7 +522,7 @@ def main():
     elif args.command == "capture":
         capture(args.source, args.dtb, args.out)
     else:
-        {"probe": probe, "build": build, "write-usb": write_usb, "verify": verify}[args.command](args)
+        {"probe": probe, "kit": kit_command, "build": build, "write-usb": write_usb, "verify": verify}[args.command](args)
 
 
 if __name__ == "__main__":

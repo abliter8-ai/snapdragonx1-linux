@@ -1,7 +1,7 @@
 #!/bin/bash
 # Runs prepare.sh on a loop disk holding a real Ubuntu 26.04 ARM64 system. It does not boot the result.
 # Use a DISPOSABLE privileged ARM64 container or VM with ubuntu:26.04. About 5 minutes, 10 GB of disk.
-#   xorriso -osirrox on -indev installer.iso -extract /snapkit snapkit
+#   python3 snapkit.py kit --profile lenovo-ideacentre-mini-x-purwa --out snapkit
 #   docker run --rm --privileged -v "$PWD:/kit:ro" ubuntu:26.04 bash /kit/tests/prepare-vm.sh /kit/snapkit
 set -euo pipefail
 [[ -f /.dockerenv || ${SNAPKIT_DISPOSABLE:-} == yes ]] || { echo 'Run this only in a disposable container or VM.' >&2; exit 1; }
@@ -28,6 +28,7 @@ debootstrap --arch=arm64 --components=main,universe \
 mkdir -p "$target/boot/efi" "$target/boot/grub"; mount "${loop}p1" "$target/boot/efi"
 mkdir -p "$target/boot/efi/EFI/ubuntu"; touch "$target/boot/efi/EFI/ubuntu/grubaa64.efi" "$target/boot/grub/grub.cfg"
 chroot "$target" useradd -m -s /bin/bash tester
+echo installer-name >"$target/etc/hostname"
 # A live session shares its name lookup with the target through /run.
 mkdir -p /run/systemd/resolve; cp /etc/resolv.conf /run/systemd/resolve/stub-resolv.conf
 ln -sf ../run/systemd/resolve/stub-resolv.conf "$target/etc/resolv.conf"
@@ -51,8 +52,14 @@ done
 entry=$target/etc/grub.d/41_snapkit
 [[ $(grep -c 'updates/qcom.*91B6/.' "$target/var/lib/snapkit/initramfs.txt") == 11 ]] && ok 'firmware is in the initramfs' || bad 'firmware'
 grep -q 'cutmem 0x8800000000 0x8fffffffff' "$entry" && grep -q 'devicetree /boot/snapkit/' "$entry" && ok 'boot entry' || bad 'boot entry'
+wanted=$(. "$kit/profile.env"; echo "${TARGET_HOSTNAME:-installer-name}")
+[[ $(<"$target/etc/hostname") == "$wanted" ]] && ok "hostname is $wanted" || bad 'hostname'
 grep -q 'set default="snapkit-' "$target/boot/grub/grub.cfg" && ok 'entry is the default' || bad 'default entry'
-[[ $(wc -l <"$target/home/tester/.ssh/authorized_keys") == 1 ]] && ok 'one SSH key after two runs' || bad 'SSH key'
+if [[ -s $kit/authorized_keys ]]; then
+    cmp -s "$kit/authorized_keys" "$target/home/tester/.ssh/authorized_keys" && ok 'SSH keys are not repeated after two runs' || bad 'SSH key'
+else
+    [[ ! -e $target/home/tester/.ssh ]] && ok 'no SSH key was asked for or added' || bad 'SSH key'
+fi
 [[ ! -e $target/usr/sbin/policy-rc.d ]] && ok 'service block removed' || bad 'service block left behind'
 [[ $(mount | grep -c " $target") == 2 ]] && ok 'no mounts left behind' || bad 'mounts left behind'
 [[ -z $(chroot "$target" dpkg --audit) ]] && ok 'all packages are configured' || bad 'packages'

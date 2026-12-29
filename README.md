@@ -39,36 +39,41 @@ We read this from the drivers on our three Lenovo minis on 29 December 2026. Eac
 
 That is enough for a small server or a local AI machine, not for a media PC. [How each part was read](docs/tested-hardware.md)
 
-## Start here
+## What you do in Windows, before you erase it
 
-You need Python 3.11 or later on macOS or Linux. This changes nothing on your computer:
+**Windows must still be there when you begin.** You can do everything on the Snapdragon computer itself, with one USB stick. No second computer is needed.
 
-```sh
-git clone https://github.com/abliter8-ai/snapdragonx1-linux.git
-cd snapdragonx1-linux
-python3 snapkit.py verify
-```
+1. **Back up** your files, and save your BitLocker recovery key.
+2. **Save the drivers** with [`capture.ps1`](windows/capture.ps1). They contain firmware that Linux needs.
+3. **Make the Ubuntu stick** with [`write-usb.ps1`](windows/write-usb.ps1). It downloads Ubuntu, writes it, and reads every byte back.
+4. **Open the firmware settings from Windows** with `shutdown /r /fw /t 0`. Turn Secure Boot off and put USB first. The usual keys did nothing at power-on on our machines.
 
-It checks every firmware file against its recorded hash, and that the set covers what the device tree asks for. It ends with `17 profiles are complete`.
+| Your machine | Is step 2 essential? |
+| --- | --- |
+| The tested Lenovo mini | No, a precaution. Its firmware is in this repository |
+| Any other | **Yes.** Its firmware is hard to find once Windows is gone. Keep it on a second stick or in cloud storage |
 
-Then, **before you erase Windows**, save the drivers from the machine with [`windows/capture.ps1`](windows/capture.ps1). They are the one thing you cannot easily get back.
+Windows already gone? [There are ways round it](docs/install.md#if-windows-is-already-gone).
 
 ## The whole process
 
 | Step | Command | Where |
 | --- | --- | --- |
-| Save the drivers and identify the machine | `capture.ps1`, `snapkit.py probe` | Windows |
-| Build an installer for it | `snapkit.py build` | Your other computer |
-| Write the stick and read it back | `snapkit.py write-usb` | Your other computer |
-| Install Ubuntu, and do not restart | Ubuntu installer | The machine |
-| Add the kernel, device tree and firmware | `prepare.sh` | The machine |
-| Restart and check | `snapkit-check` | The machine |
+| Save the drivers | `capture.ps1` | Windows |
+| Make the stick | `write-usb.ps1` | Windows |
+| Firmware settings | `shutdown /r /fw /t 0` | Windows |
+| Prepare the kit | `snapkit.py kit` | Ubuntu, from the stick |
+| Install Ubuntu, and do not restart | Ubuntu installer | Ubuntu, from the stick |
+| Add the kernel, device tree and firmware | `prepare.sh` | Ubuntu, from the stick |
+| Restart and check | `snapkit-check` | The finished system |
+
+With a second Mac or Linux computer you can also [build one stick that holds everything](docs/install.md#with-a-second-computer-macos-or-linux).
 
 **[Full instructions](docs/install.md)** · [Troubleshooting](docs/troubleshooting.md) · [NPU](docs/npu.md) · [USB4 and RDMA](docs/usb4.md)
 
 ```mermaid
 flowchart LR
-    A["Save drivers<br/>in Windows"] --> B["Build and<br/>check the stick"]
+    A["In Windows:<br/>save drivers,<br/>make the stick"] --> B["Start the stick,<br/>prepare the kit"]
     B --> C["Install Ubuntu"]
     C --> D{"prepare.sh<br/>was run?"}
     D -->|Yes| E["Restart into Ubuntu"]
@@ -87,7 +92,7 @@ flowchart LR
 
 ## What has been tested
 
-The three machines were installed with an earlier version of these scripts. This public version is a rewrite. It has been tested by building a real installer image, and by running `prepare.sh` on an Ubuntu 26.04 ARM64 disk in a virtual machine. **It has not yet installed a physical machine from start to finish,** and `capture.ps1` has not been run on Windows. If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
+The three machines were installed with an earlier version of these scripts. This public version is a rewrite. @@TESTED@@ If you are first, please [tell us](https://github.com/abliter8-ai/snapdragonx1-linux/issues) how it went.
 
 ## Large files
 

@@ -5,11 +5,11 @@ Goal: get Ubuntu running on a Snapdragon X machine, and record what is true for 
 ## Helping someone install
 
 1. Identify the machine: `python3 snapkit.py probe [device.json]`. Do not guess a profile from a marketing name. Chips differ within one model.
-2. Confirm that they have a backup, their BitLocker recovery key and the output of `windows/capture.ps1` before anything erases Windows.
+2. Confirm that they have a backup, their BitLocker recovery key and the output of `windows/capture.ps1` before anything erases Windows. `snapkit.py kit` must succeed before the Ubuntu installer runs.
 3. Follow [docs/install.md](docs/install.md) in order. Run `prepare.sh --check` before `--apply`, and `--apply` before the first restart.
 4. For `untested` profiles, say so plainly, and test the live session first.
 
-`write-usb` and the Ubuntu installer erase disks. Let the person choose and confirm the disk. Never pass a serial number or device path that they did not confirm.
+`write-usb`, `write-usb.ps1` and the Ubuntu installer erase disks. Let the person choose and confirm the disk. Never pass a serial number, disk number or device path that they did not confirm.
 
 ## Changing the kit
 
