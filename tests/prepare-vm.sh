@@ -15,12 +15,15 @@ truncate -s 9G "$work/disk.img"
 sgdisk -n1:0:+512M -t1:ef00 -n2:0:0 "$work/disk.img" >/dev/null
 loop=$(losetup -fP --show "$work/disk.img")
 for part in 1 2; do
-    [[ -b ${loop}p$part ]] || mknod "${loop}p$part" b $(tr : ' ' <"/sys/block/${loop#/dev/}/${loop#/dev/}p$part/dev")
+    if [[ ! -b ${loop}p$part ]]; then
+        IFS=: read -r major minor <"/sys/block/${loop#/dev/}/${loop#/dev/}p$part/dev"
+        mknod "${loop}p$part" b "$major" "$minor"
+    fi
 done
 mkfs.vfat "${loop}p1" >/dev/null; mkfs.ext4 -q "${loop}p2"
 mkdir -p "$target"; mount "${loop}p2" "$target"
 debootstrap --arch=arm64 --components=main,universe \
-    --include=dracut,initramfs-tools-core,grub-efi-arm64,grub-efi-arm64-signed,kmod,linux-base,zstd,systemd-sysv,systemd-resolved,ca-certificates \
+    --include=dracut,initramfs-tools-core,grub-efi-arm64,grub-efi-arm64-signed,kmod,linux-base,wireless-regdb,zstd,systemd-sysv,systemd-resolved,ca-certificates \
     resolute "$target" http://ports.ubuntu.com/ubuntu-ports >"$work/debootstrap.log" || { tail "$work/debootstrap.log"; exit 1; }
 mkdir -p "$target/boot/efi" "$target/boot/grub"; mount "${loop}p1" "$target/boot/efi"
 mkdir -p "$target/boot/efi/EFI/ubuntu"; touch "$target/boot/efi/EFI/ubuntu/grubaa64.efi" "$target/boot/grub/grub.cfg"
