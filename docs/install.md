@@ -20,7 +20,7 @@ Copy everything you want to keep to another drive. Save your BitLocker recovery 
 
 ### 2. Get this project and save the drivers
 
-Right-click Start and open **Terminal (Admin)**:
+Right-click Start and open **Terminal (Admin)**. The prompt must start with `PS`. If it does not, type `powershell` and press Enter first. Then:
 
 ```powershell
 cd $HOME\Downloads
